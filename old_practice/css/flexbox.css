@@ -1,0 +1,54 @@
+div.container {
+  border: 3px solid black;
+  display: flex;
+}
+
+div.container2 {
+  border: 3px solid black;
+  display: flex;
+}
+
+div.container3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+div.container3 div.pic {
+  display: flex;
+  flex: 1 1 500px;
+}
+div.pic img {
+  width: 100%;
+}
+
+div.samllbox {
+  width: 50px;
+  height: 25px;
+  border: 2px solid black;
+}
+/* anchor tage outer display type: flex item */
+div.container2 a {
+  background-color: antiquewhite;
+  width: 100px;
+  height: 50px;
+}
+.box {
+  width: 250px;
+  height: 250px;
+}
+.box1 {
+  background-color: violet;
+  display: flex;
+}
+.box2 {
+  background-color: aqua;
+}
+.box3 {
+  background-color: firebrick;
+}
+.box4 {
+  background-color: goldenrod;
+}
+.box5 {
+  background-color: blue;
+}

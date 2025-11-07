@@ -1,0 +1,25 @@
+main {
+  padding: 1rem;
+}
+main article h2 {
+  color: rgb(12, 122, 92);
+  font-size: 2rem;
+  font-weight: bold;
+}
+pre {
+  padding: 0.5rem 0.25rem;
+}
+hr {
+  margin: 1rem 0;
+}
+
+main table tbody th {
+  font-weight: bold;
+  color: white;
+  background-color: rgb(86, 224, 192);
+  padding: 0.5rem;
+}
+main table tbody td {
+  font-weight: bold;
+  padding: 0.25rem 0.5rem;
+}

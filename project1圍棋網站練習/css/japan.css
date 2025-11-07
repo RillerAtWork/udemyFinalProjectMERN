@@ -1,0 +1,38 @@
+main {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column;
+}
+main section {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 2rem;
+  width: 100%;
+}
+hr {
+  margin: 0 2rem;
+}
+main section figure {
+  display: flex;
+  align-items: center;
+  min-height: 300px;
+  flex: 1 1 300px;
+  padding: 1rem;
+}
+main section figure img {
+  width: 100%;
+}
+main section article {
+  flex: 3 1 600px;
+  padding: 1rem;
+}
+
+section article h2 {
+  color: rgb(12, 122, 92);
+  font-size: 2rem;
+  font-weight: bold;
+  padding-bottom: 1rem;
+}
+ul.article-ul {
+  padding: 0.5rem;
+}

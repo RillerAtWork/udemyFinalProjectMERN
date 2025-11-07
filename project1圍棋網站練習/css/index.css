@@ -1,0 +1,41 @@
+* {
+  padding: 0;
+  margin: 0;
+  font-family: "標楷體", "DFKai-sb", "BiauKai", serif;
+  box-sizing: border-box;
+}
+pre {
+  white-space: pre-wrap;
+}
+main {
+  display: flex;
+  flex-wrap: wrap;
+}
+main section.right {
+  flex: 1 1 500px;
+}
+main section.right figure {
+  padding: 1rem;
+  width: 90%;
+}
+main section.right figure img {
+  width: 100%;
+}
+main section.left {
+  padding: 1rem;
+  flex: 4 1 1000px;
+}
+main div.table table tr th,
+td {
+  padding: 0.25rem 0.25rem 0.25rem 2.5rem;
+  text-align: left;
+}
+
+main section.left pre {
+  padding-bottom: 0.5rem;
+}
+
+main section.left ul {
+  padding-left: 1.25rem;
+  padding-top: 0.5rem;
+}

@@ -1,0 +1,31 @@
+main {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column;
+}
+main section.up pre {
+  padding: 1rem;
+}
+
+main section.bottom article {
+  border: 3px solid burlywood;
+  margin: 2rem;
+  padding: 0.5rem;
+}
+main section.bottom h2 {
+  font-weight: bold;
+  font-size: 2rem;
+  padding: 1rem;
+}
+
+main section.bottom article h3 {
+  font-size: 1.5rem;
+  color: rgb(0, 90, 91);
+}
+main section.bottom article h4 {
+  font-size: 1.05rem;
+  color: rgb(6, 120, 120);
+}
+main section.bottom article pre {
+  padding-top: 1rem;
+}
