@@ -1,0 +1,254 @@
+// @font-face {
+//   font-family: "myFont";
+//   src: url("./fonts/");
+// }
+@use "sass:color";
+@mixin flex-default(
+  $flex-wrap: nowrap,
+  $flex-direction: row,
+  $flex-justify-content: flex-start,
+  $flex-align-items: stretch
+) {
+  display: flex;
+  flex-wrap: $flex-wrap;
+  flex-direction: $flex-direction;
+  justify-content: $flex-justify-content;
+  align-items: $flex-align-items;
+}
+$themeColor: aquamarine;
+* {
+  padding: 0;
+  margin: 0;
+  font-family: "Microsoft YaHei", "PingFang SC", "STHeiti", "SimHei", serif,
+    sans-serif;
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+table {
+  border-collapse: collapse;
+}
+ul,
+ol {
+  list-style-position: inside;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: normal;
+}
+pre {
+  white-space: pre-wrap;
+}
+
+body {
+  position: relative;
+  overflow-x: hidden;
+  header {
+    position: sticky;
+    z-index: 100;
+    top: 0;
+    left: 0;
+    background-color: rgb(255, 255, 255);
+    -webkit-box-shadow: 0 10px 6px -6px #777;
+    -moz-box-shadow: 0 10px 6px -6px #777;
+    box-shadow: 0 10px 6px -6px #777;
+    nav {
+      ul {
+        list-style: none;
+        @include flex-default(wrap);
+        li {
+          padding: 1rem 1.5rem;
+          a {
+            color: black;
+            text-decoration: none;
+            transition: all 0.15s ease;
+            &:hover {
+              color: $themeColor;
+            }
+          }
+        }
+      }
+    }
+  }
+  main {
+    section.block1 {
+      padding: 4rem 0 1rem 0;
+      @include flex-default(wrap, row, center, stretch);
+      min-height: 70vh;
+      section.left {
+        flex: 0 1 750px;
+        @include flex-default(wrap, column, center, center);
+        h1,
+        h2,
+        a {
+          text-align: center;
+        }
+        h1 {
+          font-size: 4rem;
+        }
+        h2 {
+          font-size: 1.25rem;
+        }
+        a {
+          padding: 1rem;
+          text-decoration: none;
+          color: white;
+          font-size: 1.5rem;
+          background-color: darken($themeColor, 30%);
+          border-radius: 2rem;
+          margin-top: 1.5rem;
+          transition: all 0.2s ease;
+          &:hover {
+            transform: scale(1.2);
+          }
+        }
+      }
+      section.right {
+        padding-top: 2rem;
+        flex: 0 1 500px;
+        figure.img {
+          img {
+            width: 100%;
+          }
+        }
+      }
+    }
+    section.block2 {
+      padding: 1rem;
+      @include flex-default(wrap, column, center, center);
+      min-height: 50vh;
+      background-color: lighten($themeColor, 20%);
+      article {
+        padding: 2rem;
+        h3,
+        pre {
+          text-align: center;
+        }
+      }
+      figure.progress-bar-area {
+        padding: 1rem;
+        width: 85vw;
+        @include flex-default(wrap, column, center);
+        p {
+          align-self: center;
+        }
+        div.progress {
+          margin-bottom: 2rem;
+        }
+      }
+    }
+    section.block3 {
+      @include flex-default(wrap, row, space-between, center);
+      section.left {
+        z-index: 100;
+        padding: 1rem;
+        flex: 3 0 500px;
+        overflow-x: auto;
+        table {
+          border-collapse: collapse;
+          tbody {
+            tr {
+              border-top: 1px solid gray;
+              border-bottom: 1px solid gray;
+              transition: all 0.3s ease;
+              &:hover {
+                background-color: darken($themeColor, 20%);
+              }
+
+              th,
+              td {
+                padding: 1rem;
+              }
+              td {
+                div {
+                  @include flex-default(wrap, row, flex-start, center);
+                }
+                ul,
+                ol {
+                  padding: 0;
+                }
+              }
+            }
+          }
+        }
+      }
+      section.right {
+        padding: 1rem;
+        flex: 1 1 500px;
+        @include flex-default(wrap, row, center, center);
+        position: relative;
+        z-index: 10;
+        figure {
+          z-index: 10;
+          width: 90%;
+          img {
+            width: 100%;
+            border-radius: 5%;
+          }
+        }
+        div.greenbox1 {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 60vw;
+          height: 120vh;
+          border: 20px solid darken($themeColor, 10%);
+          border-radius: 5%;
+          pointer-events: none;
+        }
+        div.greenbox2 {
+          position: absolute;
+          top: 10rem;
+          left: 10rem;
+          width: 70vw;
+          height: 90vh;
+          border: 30px solid darken($themeColor, 10%);
+          border-radius: 5%;
+          pointer-events: none;
+        }
+        div.greenbox3 {
+          position: absolute;
+          top: 20rem;
+          left: -2rem;
+          width: 60vw;
+          height: 60vh;
+          border: 25px solid darken($themeColor, 10%);
+          border-radius: 5%;
+          pointer-events: none;
+        }
+      }
+    }
+  }
+  footer {
+    height: 10vw;
+  }
+}
+@media screen and (max-width: 600px) {
+  body {
+    header {
+      background-color: white;
+      position: static;
+      nav {
+        ul {
+          flex-direction: column;
+          align-items: center;
+        }
+      }
+    }
+  }
+  section.block3 {
+    overflow-x: auto;
+    section.right {
+      div.greenbox1,
+      div.greenbox2,
+      div.greenbox3 {
+        display: none;
+      }
+    }
+  }
+}

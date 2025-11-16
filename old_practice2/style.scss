@@ -1,0 +1,150 @@
+// @font-face {
+//   font-family: "myFont";
+//   src: url("./assets/fonts/");
+// }
+@use "sass:color";
+@mixin flex-default(
+  $flex-wrap: nowrap,
+  $flex-direction: row,
+  $flex-justify-content: flex-start,
+  $flex-align-items: stretch
+) {
+  display: flex;
+  flex-wrap: $flex-wrap;
+  flex-direction: $flex-direction;
+  justify-content: $flex-justify-content;
+  align-items: $flex-align-items;
+}
+$themecolor: white;
+* {
+  padding: 0;
+  margin: 0;
+  font-family: "Microsoft YaHei", "PingFang SC", "STHeiti", "SimHei", serif,
+    sans-serif;
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+table {
+  border-collapse: collapse;
+}
+ul,
+ol {
+  list-style-position: inside;
+  padding: 0;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: normal;
+}
+pre {
+  white-space: pre-wrap;
+}
+
+body {
+  background-color: blueviolet;
+  div#bubbles {
+    width: 100vw;
+    height: 100vh;
+    border: 2px solid black;
+    position: fixed;
+    overflow: hidden;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    @include flex-default(nowrap, row);
+    div.x1 {
+      width: 200px;
+      height: 200px;
+      display: block;
+      position: relative;
+      // border: 2px solid rgba(gray, 0.5);
+      border-radius: 50%;
+      -webkit-box-shadow: 0 20px 30px rgba(0, 0, 0, 0.2),
+        inset 0px 10px 30px 5px rgba(255, 255, 255, 1);
+      -moz-box-shadow: 0 20px 30px rgba(0, 0, 0, 0.2),
+        inset 0px 10px 30px 5px rgba(255, 255, 255, 1);
+      box-shadow: 0 20px 30px rgba(0, 0, 0, 0.2),
+        inset 0px 10px 30px 5px rgba(255, 255, 255, 1);
+      animation-name: bubble-float, bubble-swing; /*兩個動畫名稱*/
+      animation-timing-function: ease-in-out, ease-in-out;
+      animation-duration: 10s, 1s; /*一次完整動畫時間分別為4秒與6秒*/
+      animation-iteration-count: infinite; /*若只有一個值，則兩者動畫共用，播放次數為無限次*/
+      animation-direction: reverse, alternate; /*若只有一個值，則兩者動畫共用，播放方向為先正向再反向*/
+      &::after {
+        background: -moz-radial-gradient(
+          center,
+          ellipse cover,
+          rgba(255, 255, 255, 0.5) 0%,
+          rgba(255, 255, 255, 0) 70%
+        ); /* FF3.6+ */
+        background: -webkit-gradient(
+          radial,
+          center center,
+          0px,
+          center center,
+          100%,
+          color-stop(0%, rgba(255, 255, 255, 0.5)),
+          color-stop(70%, rgba(255, 255, 255, 0))
+        ); /* Chrome,Safari4+ */
+        background: -webkit-radial-gradient(
+          center,
+          ellipse cover,
+          rgba(255, 255, 255, 0.5) 0%,
+          rgba(255, 255, 255, 0) 70%
+        ); /* Chrome10+,Safari5.1+ */
+        background: -o-radial-gradient(
+          center,
+          ellipse cover,
+          rgba(255, 255, 255, 0.5) 0%,
+          rgba(255, 255, 255, 0) 70%
+        ); /* Opera 12+ */
+        background: -ms-radial-gradient(
+          center,
+          ellipse cover,
+          rgba(255, 255, 255, 0.5) 0%,
+          rgba(255, 255, 255, 0) 70%
+        ); /* IE10+ */
+        background: radial-gradient(
+          ellipse at center,
+          rgba(255, 255, 255, 0.5) 0%,
+          rgba(255, 255, 255, 0) 70%
+        ); /* W3C */
+        filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#80ffffff', endColorstr='#00ffffff',GradientType=1 ); /* IE6-9 fallback on horizontal gradient */
+
+        -webkit-box-shadow: inset 0 20px 30px rgba(255, 255, 255, 0.3);
+        -moz-box-shadow: inset 0 20px 30px rgba(255, 255, 255, 0.3);
+        box-shadow: inset 0 20px 30px rgba(255, 255, 255, 0.3);
+        content: "";
+      }
+    }
+  }
+}
+@keyframes bubble-float {
+  from {
+    top: -100vh;
+  }
+  to {
+    top: 100vh;
+  }
+}
+@keyframes bubble-swing {
+  from {
+    left: -5vw;
+  }
+  to {
+    left: 5vw;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  nav {
+    flex-direction: column;
+    align-items: center;
+  }
+}
