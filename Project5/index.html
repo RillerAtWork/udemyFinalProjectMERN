@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="" />
+    <meta name="robots" content="index,follow" />
+    <meta name="googlebot" content="index,follow" />
+    <meta name="author" content="Riller" />
+
+    <title>貪吃蛇遊戲</title>
+    <!-- <link rel="icon" href="./assets/favicon.ico" /> -->
+
+    <link
+      rel="stylesheet"
+      type="text/css"
+      media="screen"
+      href="./styles/style.css"
+    />
+  </head>
+  <body>
+    <main>
+      <p id="current_score">遊戲分數:0</p>
+      <p id="record_score">最高分數:0</p>
+      <button id="restart_button" type="button" onclick="location.reload()">
+        開始新遊戲
+      </button>
+      <canvas id="game_area" width="360" height="360"></canvas>
+    </main>
+    <script src="./scripts/app.js"></script>
+  </body>
+</html>

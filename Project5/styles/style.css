@@ -1,1 +1,67 @@
-/*# sourceMappingURL=style.css.map */
+* {
+  padding: 0;
+  margin: 0;
+  font-family: "Microsoft YaHei", "PingFang SC", "STHeiti", "SimHei", serif, sans-serif;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+ul,
+ol {
+  list-style-position: inside;
+  padding: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: normal;
+}
+
+pre {
+  white-space: pre-wrap;
+}
+
+body {
+  background-color: black;
+}
+body main {
+  display: flex;
+  flex-wrap: nowrap;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+body main p#current_score,
+body main p#record_score {
+  color: white;
+  font-size: 2rem;
+  margin: 2rem 0;
+}
+body main button#restart_button {
+  background-color: yellow;
+  padding: 1rem 2rem;
+  margin: 1rem;
+  border: none;
+  text-align: center;
+  text-decoration: none;
+  font-size: 1.5rem;
+  display: inline-block;
+  cursor: pointer;
+}
+body main canvas#game_area {
+  height: 364px;
+  width: 364px;
+  margin-top: 4rem;
+  border: 2px solid white;
+}/*# sourceMappingURL=style.css.map */
