@@ -53,93 +53,64 @@ export const studentSchema = {
         }
         return result;
       },
-      async findInCollection(q) {
+      async findInCollection(q, lean = false) {
         try {
-          return await this.find(q).exec();
+          return lean
+            ? await this.find(q).lean().exec()
+            : await this.find(q).exec();
         } catch (err) {
-          return err;
+          throw err;
         }
       },
       async saveIntoCollection(data) {
         const newObject = new this(data);
-        return await newObject.save().then((saved) => {
-          console.log("Saved");
-          console.log(saved);
-          return msg;
-        });
+        try {
+          return await newObject.save();
+        } catch (err) {
+          throw err;
+        }
       },
-      async updateOneIntoCollection(q, updateq, option) {
-        return await this.updateOne(q, updateq, option)
-          .exec()
-          .then((msg) => {
-            console.log(msg);
-            return msg;
-          })
-          .catch((err) => {
-            console.log(err);
-            return err;
-          });
+      async updateOneIntoCollection(q, updateq, option = {}) {
+        try {
+          return await this.updateOne(q, updateq, option).exec();
+        } catch (err) {
+          throw err;
+        }
       },
-      async updateManyIntoCollection(q, updateq, option) {
-        return await this.updateMany(q, updateq, option)
-          .exec()
-          .then((msg) => {
-            console.log(msg);
-            return msg;
-          })
-          .catch((err) => {
-            console.log(err);
-            return err;
-          });
+      async updateManyIntoCollection(q, updateq, option = {}) {
+        try {
+          return await this.updateMany(q, updateq, option).exec();
+        } catch (err) {
+          throw err;
+        }
       },
-      async findOneAndUpdateIntoCollection(q, updateq, option) {
-        option["new"] = true;
-        return await this.findOneAndUpdate(q, updateq, option)
-          .exec()
-          .then((msg) => {
-            console.log(msg);
-            return msg;
-          })
-          .catch((err) => {
-            console.log(err);
-            return err;
-          });
+      async findOneAndUpdateIntoCollection(q, updateq, option = {}) {
+        try {
+          return await this.findOneAndUpdate(q, updateq, option).exec();
+        } catch (err) {
+          throw err;
+        }
       },
-      async replaceOneIntoCollection(q, updateq, option) {
-        return await this.replaceOne(q, updateq, option)
-          .exec()
-          .then((msg) => {
-            console.log(msg);
-            return msg;
-          })
-          .catch((err) => {
-            console.log(err);
-            return err;
-          });
+      async replaceOneIntoCollection(q, updateq, option = {}) {
+        try {
+          return await this.replaceOne(q, updateq, option).exec();
+        } catch (err) {
+          throw err;
+        }
       },
       async deleteOneFromCollection(q) {
-        return await this.deleteOne(q)
-          .exec()
-          .then((msg) => {
-            console.log(msg);
-            return msg;
-          })
-          .catch((err) => {
-            console.log(err);
-            return err;
-          });
+        try {
+          return await this.deleteOne(q).exec();
+        } catch (err) {
+          throw err;
+        }
       },
       async deleteManyFromCollection(q) {
-        return await this.deleteMany(q)
-          .exec()
-          .then((msg) => {
-            console.log(msg);
-            return msg;
-          })
-          .catch((err) => {
-            console.log(err);
-            return err;
-          });
+        try {
+          return await this.deleteMany(q).exec();
+        } catch (err) {
+          throw err;
+        }
       },
     },
   },

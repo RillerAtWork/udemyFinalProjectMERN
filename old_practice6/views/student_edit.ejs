@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="" />
+    <meta name="robots" content="index,follow" />
+    <meta name="googlebot" content="index,follow" />
+    <meta name="author" content="Riller" />
+
+    <title>Student RESTful routing edit data page</title>
+
+    <link
+      rel="stylesheet"
+      type="text/css"
+      media="screen"
+      href="/styles/style.css"
+    />
+  </head>
+  <body>
+    <a href="/students"><h1>回首頁</h1></a>
+    <form action="/students/<%= data[0]._id %>/edit?_method=PUT" method="POST">
+      <label for="name">name： </label>
+      <input
+        type="text"
+        name="name"
+        id="name"
+        value="<%= data[0].name %>"
+        minlength="2"
+        maxlength="50"
+      />
+
+      <label for="age">age： </label>
+      <input
+        type="number"
+        name="age"
+        id="age"
+        min="0"
+        max="150"
+        step="1"
+        value="<%= data[0].age %>"
+      />
+
+      <label for="major">major： </label>
+      <input
+        type="text"
+        name="major"
+        id="major"
+        value="<%= data[0].major %>"
+        minlength="2"
+        maxlength="50"
+      />
+
+      <label for="merit">merit： </label>
+      <input
+        type="number"
+        name="merit"
+        id="merit"
+        min="0"
+        step="1"
+        value="<%= data[0].scholarship.merit %>"
+      />
+
+      <label for="other">other： </label>
+      <input
+        type="number"
+        name="other"
+        id="other"
+        min="0"
+        step="1"
+        value="<%= data[0].scholarship.other %>"
+      />
+
+      <input type="hidden" name="_id" id="_id" value="<%= data[0]._id %>" />
+      <button type="submit" class="check_button">送出修改資料</button>
+      <button type="reset" class="check_button" onClick="location.reload();">
+        重置回初始值
+      </button>
+      <% if(typeof updated !== "undefined") {%>
+      <p class="collapse"><%= updated %></p>
+      <%}%>
+    </form>
+  </body>
+</html>
