@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 import express from "express";
 import cookieParser from "cookie-parser";
 import session from "express-session";
-import flash from "express-flash";
+import flash from "connect-flash";
 dotenv.config({ path: "./.env" });
 
 const app = express();
