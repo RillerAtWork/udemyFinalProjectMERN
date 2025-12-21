@@ -19,3 +19,37 @@ setTimeout(() => {
 }, 0);
 
 console.log("script end");
+
+const aaa = {
+  id: "118165121322066150442",
+  displayName: "Zhao Yu Wang",
+  name: { familyName: "Wang", givenName: "Zhao Yu" },
+  emails: [{ value: "learnforeverandsharing@gmail.com", verified: true }],
+  photos: [
+    {
+      value:
+        "https://lh3.googleusercontent.com/a/ACg8ocLWOiPqKgke9eqLeFRjlbEcHfsA7JF6lKkHHiBzBK-Sa_eKkg=s96-c",
+    },
+  ],
+  provider: "google",
+  _raw:
+    "{\n" +
+    '  "sub": "118165121322066150442",\n' +
+    '  "name": "Zhao Yu Wang",\n' +
+    '  "given_name": "Zhao Yu",\n' +
+    '  "family_name": "Wang",\n' +
+    '  "picture": "https://lh3.googleusercontent.com/a/ACg8ocLWOiPqKgke9eqLeFRjlbEcHfsA7JF6lKkHHiBzBK-Sa_eKkg\\u003ds96-c",\n' +
+    '  "email": "learnforeverandsharing@gmail.com",\n' +
+    '  "email_verified": true\n' +
+    "}",
+  _json: {
+    sub: "118165121322066150442",
+    name: "Zhao Yu Wang",
+    given_name: "Zhao Yu",
+    family_name: "Wang",
+    picture:
+      "https://lh3.googleusercontent.com/a/ACg8ocLWOiPqKgke9eqLeFRjlbEcHfsA7JF6lKkHHiBzBK-Sa_eKkg=s96-c",
+    email: "learnforeverandsharing@gmail.com",
+    email_verified: true,
+  },
+};
