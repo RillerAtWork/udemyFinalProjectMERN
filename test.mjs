@@ -1,3 +1,5 @@
+import { verify } from "node:crypto";
+
 async function test() {
   console.log("async start");
   Promise.resolve().then(() => {
@@ -53,3 +55,16 @@ const aaa = {
     email_verified: true,
   },
 };
+
+db.users.findOneAndUpdate(
+  { _id: ObjectId("694bad27d51d91a90eac8dd5") },
+  {
+    $addToSet: {
+      "authResources.authProviderEmails": {
+        email: "123456789@gmail.com",
+        verified: false,
+      },
+    },
+  },
+  { runV }
+);

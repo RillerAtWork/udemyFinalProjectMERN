@@ -29,17 +29,14 @@
       <form action="/auth/login" method="POST">
         <%- include ("partials/message") %>
         <div class="form-group">
-          <label for="exampleInputEmail1">信箱地址：</label>
+          <label for="exampleInputEmail1">使用者名稱：</label>
           <input
-            type="email"
+            type="text"
             class="form-control"
             id="exampleInputEmail1"
             aria-describedby="emailHelp"
-            name="username"
+            name="userName"
           />
-          <small id="emailHelp" class="form-text text-muted"
-            >我們不會與其他人分享你的信箱。</small
-          >
         </div>
         <br />
         <div class="form-group">
@@ -48,7 +45,7 @@
             type="password"
             class="form-control"
             id="exampleInputPassword1"
-            name="password"
+            name="userPassword"
           />
         </div>
         <br />
