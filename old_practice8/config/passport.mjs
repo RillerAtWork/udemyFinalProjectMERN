@@ -2,11 +2,11 @@ import Passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { UserModel } from "../modules/userModel.mjs";
 
-Passport.serializeUser((user, done) => {
-  return done(null, user._id);
+Passport.serializeUser((user, next_SessionID) => {
+  return next_SessionID(null, user._id);
 });
-Passport.deserializeUser(async (_id, done) => {
-  return done(null, await UserModel.findOne({ _id }));
+Passport.deserializeUser(async (_id, next_SessionStore) => {
+  return next_SessionStore(null, await UserModel.findOne({ _id }));
 });
 
 Passport.use(
@@ -16,7 +16,7 @@ Passport.use(
       clientSecret: process.env.GOOGLE_OAUTH_CLIENT_SECRET,
       callbackURL: "http://localhost:8080/auth/google/redirect",
     },
-    async function (accessToken, refreshToken, profile, done) {
+    async function (accessToken, refreshToken, profile, next_Serialize) {
       const resources = (({ id, displayName, emails, photos, provider }) => ({
         id,
         displayName,
@@ -37,12 +37,10 @@ Passport.use(
         photos: photos[0].value,
         provider,
       }))(profile);
-      const isUserExisted = (
-        await UserModel.findOne({
-          "authResources.authProvider": resources.provider,
-          "authResources.authProviderID": resources.id,
-        })
-      ).toObject();
+      const isUserExisted = await UserModel.findOne({
+        "authResources.authProvider": resources.provider,
+        "authResources.authProviderID": resources.id,
+      });
       if (!isUserExisted || Object.keys(isUserExisted).length === 0) {
         const data = {
           authResources: {
@@ -53,24 +51,16 @@ Passport.use(
             photos: resources.photos,
           },
         };
-        console.log(resources.emails);
         const newUser = new UserModel(data);
         try {
           const reply = await newUser.save();
-          return done(null, reply);
+          return next_Serialize(null, reply);
         } catch (err) {
           throw err;
         }
       } else {
         let isUpdated = false;
         let isUserUpdated;
-        isUserExisted.authResources.authProviderEmails =
-          isUserExisted.authResources.authProviderEmails.map((item) => {
-            if (item.remainingData?.length === 0) {
-              delete item.remainingData;
-            }
-            return item;
-          });
         if (
           JSON.stringify(isUserExisted.authResources.authProviderEmails) !==
           JSON.stringify(resources.emails)
@@ -111,11 +101,9 @@ Passport.use(
           isUpdated = true;
         }
         if (isUpdated) {
-          console.log("使用者已經註冊過了，並且已更新資料");
-          return done(null, isUserUpdated);
+          return next_Serialize(null, isUserUpdated);
         } else {
-          console.log("使用者已經註冊過了");
-          return done(null, isUserExisted);
+          return next_Serialize(null, isUserExisted);
         }
       }
     }

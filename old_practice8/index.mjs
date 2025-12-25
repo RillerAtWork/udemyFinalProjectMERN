@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import session from "express-session";
 import flash from "connect-flash";
 import Passport from "passport";
+import { AppError } from "./modules/appErrorHandler.mjs";
 
 import "dotenv/config";
 import "./config/passport.mjs";
@@ -62,8 +63,13 @@ mongoose
   });
 
 app.get("/", (req, res, next) => {
-  if (typeof req.session.verified === "undefined") req.session.verified = false;
-  res.render("index", { user: req.user, verified: req.session.verified });
+  try {
+    if (typeof req.session.verified === "undefined")
+      req.session.verified = false;
+    res.render("index", { user: req.user, verified: req.session.verified });
+  } catch (err) {
+    return next(AppError.mapError(err));
+  }
 });
 
 app.use((err, req, res, next) => {

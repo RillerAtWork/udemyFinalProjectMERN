@@ -2,6 +2,7 @@ import Router from "express";
 import Passport from "passport";
 import argon2 from "argon2";
 import pLimit from "p-limit";
+import validator from "validator";
 import { UserModel } from "../modules/userModel.mjs";
 import { AppError } from "../modules/appErrorHandler.mjs";
 
@@ -33,13 +34,11 @@ router.post("/login", async (req, res, next) => {
     userName: userName?.trim(),
     userPassword,
   }))(req.body);
-  console.log(userData);
   if (!userData.userName || !userData.userPassword) {
     return next(new AppError("使用者或密碼有未填", 400));
   }
   try {
     const dbReply = await UserModel.findOne({ userName: userData.userName });
-    console.log(dbReply);
     if (!dbReply || Object.keys(dbReply).length === 0) {
       return next(new AppError("查無此使用者，請先註冊", 422));
     }
@@ -54,18 +53,23 @@ router.post("/login", async (req, res, next) => {
     } else {
       req.session.verified = false;
       req.flash("error_msg", "使用者或密碼錯誤");
-      return res.redirect("/login");
+      return res.redirect("/auth/login");
     }
   } catch (err) {
     return next(AppError.mapError(err));
   }
 });
 router.get("/signup", (req, res, next) => {
-  if (typeof req.session.verified === "undefined") req.session.verified = false;
-  return res.render("signup", {
-    user: req.user,
-    verified: req.session.verified,
-  });
+  try {
+    if (typeof req.session.verified === "undefined")
+      req.session.verified = false;
+    return res.render("signup", {
+      user: req.user,
+      verified: req.session.verified,
+    });
+  } catch (err) {
+    return next(AppError.mapError(err));
+  }
 });
 router.post("/signup", async (req, res, next) => {
   const userData = (({ userName, userPassword, userEmail }) => ({
@@ -76,6 +80,21 @@ router.post("/signup", async (req, res, next) => {
   if (!userData.userName || !userData.userPassword || !userData.userEmail) {
     req.flash("error_msg", "註冊失敗");
     return next(new AppError("有資料沒有填", 400));
+  }
+  if (userData.userName.length < 6) {
+    req.flash("error_msg", "註冊失敗");
+    return next(new AppError("使用者名稱需要6個字元以上", 400));
+  }
+  if (userData.userPassword.length < 8) {
+    req.flash("error_msg", "註冊失敗");
+    return next(new AppError("密碼需要8個字元以上", 400));
+  }
+  if (
+    !validator.isEmail(userData.userEmail) ||
+    !/^[^$\0{}]+$/.test(userData.userEmail)
+  ) {
+    req.flash("error_msg", "註冊失敗");
+    return next(new AppError("Email格式錯誤或包含非法字元", 400));
   }
   try {
     userData.userPassword = await limitRunProcesses(() => {
@@ -90,7 +109,6 @@ router.post("/signup", async (req, res, next) => {
     });
     const newUser = new UserModel(userData);
     const dbReply = await newUser.save();
-    console.log(dbReply);
     req.flash("success_msg", "註冊成功");
     return res.redirect("/auth/signup");
   } catch (err) {

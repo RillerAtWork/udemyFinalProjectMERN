@@ -11,7 +11,7 @@ const AuthProviderEmailSchema = new Schema(
       type: Boolean,
       default: false,
     },
-    remainingData: [{ type: Schema.Types.Mixed, default: [] }],
+    remainingData: Schema.Types.Mixed,
   },
   { _id: false }
 );
@@ -140,7 +140,6 @@ const updateHooks = [
 ];
 UserSchema.pre("save", async function () {
   const cleaned = deepRemoveNull(this.toObject());
-  cleaned.modifiedDate = Date.now();
   this.$set(cleaned);
 });
 updateHooks.forEach((hook) => {
