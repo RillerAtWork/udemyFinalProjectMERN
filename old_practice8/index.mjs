@@ -41,8 +41,10 @@ app.use(Passport.session());
 
 import { router as authRouter } from "./routes/route_auth.mjs";
 import { router as profileRouter } from "./routes/route_profile.mjs";
+import { router as postRouter } from "./routes/route_post.mjs";
 app.use("/auth", authRouter);
 app.use("/profile", profileRouter);
+app.use("/post", postRouter);
 
 mongoose.set("sanitizeFilter", true);
 import { UserModel } from "./modules/userModel.mjs";
@@ -64,9 +66,7 @@ mongoose
 
 app.get("/", (req, res, next) => {
   try {
-    if (typeof req.session.verified === "undefined")
-      req.session.verified = false;
-    res.render("index", { user: req.user, verified: req.session.verified });
+    res.render("index", { user: req.user });
   } catch (err) {
     return next(AppError.mapError(err));
   }

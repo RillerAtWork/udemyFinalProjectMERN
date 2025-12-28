@@ -18,11 +18,8 @@ router.get("/", async (req, res, next) => {
 });
 router.get("/login", (req, res, next) => {
   try {
-    if (typeof req.session.verified === "undefined")
-      req.session.verified = false;
     return res.render("login", {
       user: req.user,
-      verified: req.session.verified,
     });
   } catch (err) {
     return next(AppError.mapError(err));
@@ -35,37 +32,41 @@ router.post("/login", async (req, res, next) => {
     userPassword,
   }))(req.body);
   if (!userData.userName || !userData.userPassword) {
-    return next(new AppError("使用者或密碼有未填", 400));
+    req.flash("error_msg", "使用者或密碼有未填");
+    return res.redirect("/auth/login");
   }
   try {
     const dbReply = await UserModel.findOne({ userName: userData.userName });
     if (!dbReply || Object.keys(dbReply).length === 0) {
-      return next(new AppError("查無此使用者，請先註冊", 422));
+      req.flash("error_msg", "查無此使用者，請先註冊");
+      return res.redirect("/auth/login");
     }
     const isVerified = await argon2.verify(
       dbReply.userPassword,
       userData.userPassword
     );
     if (isVerified) {
-      req.session.verified = true;
-      req.flash("success_msg", "登入成功");
-      return res.redirect("/");
+      req.session.regenerate((err) => {
+        if (err) return next(AppError.mapError(err));
+        req.login(dbReply._id, (err) => {
+          if (err) return next(AppError.mapError(err));
+          req.flash("success_msg", "登入成功");
+          return res.redirect("/");
+        });
+      });
     } else {
-      req.session.verified = false;
       req.flash("error_msg", "使用者或密碼錯誤");
       return res.redirect("/auth/login");
     }
   } catch (err) {
+    console.log(err);
     return next(AppError.mapError(err));
   }
 });
 router.get("/signup", (req, res, next) => {
   try {
-    if (typeof req.session.verified === "undefined")
-      req.session.verified = false;
     return res.render("signup", {
       user: req.user,
-      verified: req.session.verified,
     });
   } catch (err) {
     return next(AppError.mapError(err));
@@ -78,23 +79,37 @@ router.post("/signup", async (req, res, next) => {
     userEmail,
   }))(req.body);
   if (!userData.userName || !userData.userPassword || !userData.userEmail) {
-    req.flash("error_msg", "註冊失敗");
-    return next(new AppError("有資料沒有填", 400));
+    req.flash("error_msg", "註冊失敗，有資料沒有填");
+    return res.redirect("/auth/signup");
   }
   if (userData.userName.length < 6) {
-    req.flash("error_msg", "註冊失敗");
-    return next(new AppError("使用者名稱需要6個字元以上", 400));
+    req.flash("error_msg", "註冊失敗，使用者名稱需要6個字元以上");
+    return res.redirect("/auth/signup");
   }
   if (userData.userPassword.length < 8) {
-    req.flash("error_msg", "註冊失敗");
-    return next(new AppError("密碼需要8個字元以上", 400));
+    req.flash("error_msg", "註冊失敗，密碼需要8個字元以上");
+    return res.redirect("/auth/signup");
   }
   if (
     !validator.isEmail(userData.userEmail) ||
     !/^[^$\0{}]+$/.test(userData.userEmail)
   ) {
-    req.flash("error_msg", "註冊失敗");
-    return next(new AppError("Email格式錯誤或包含非法字元", 400));
+    req.flash("error_msg", "註冊失敗，Email格式錯誤或包含非法字元");
+    return res.redirect("/auth/signup");
+  }
+  let isUserExisted = await UserModel.findOne({
+    userName: userData.userName,
+  });
+  if (isUserExisted && Object.keys(isUserExisted).length > 0) {
+    req.flash("error_msg", "註冊失敗，使用者名稱註冊過了");
+    return res.redirect("/auth/signup");
+  }
+  isUserExisted = await UserModel.findOne({
+    userEmail: userData.userEmail,
+  });
+  if (isUserExisted && Object.keys(isUserExisted).length > 0) {
+    req.flash("error_msg", "註冊失敗，信箱已經被註冊過了");
+    return res.redirect("/auth/signup");
   }
   try {
     userData.userPassword = await limitRunProcesses(() => {
@@ -109,22 +124,28 @@ router.post("/signup", async (req, res, next) => {
     });
     const newUser = new UserModel(userData);
     const dbReply = await newUser.save();
-    req.flash("success_msg", "註冊成功");
+    if (dbReply._id) req.flash("success_msg", "註冊成功");
     return res.redirect("/auth/signup");
   } catch (err) {
     return next(AppError.mapError(err));
   }
 });
 
-router.get("/logout", (req, res, next) => {
-  req.session.verified = false;
-  req.logOut((err) => {
-    if (err && Object.keys(err).length !== 0) {
-      return next(AppError.mapError(err));
-    }
-  });
-
-  return res.redirect("/");
+router.get("/logout", async (req, res, next) => {
+  try {
+    await req.logout((err) => {
+      console.log("logging out...");
+      if (err && Object.keys(err).length !== 0) {
+        return next(AppError.mapError(err));
+      }
+      req.session.destroy(() => {
+        res.clearCookie("connect.sid");
+        return res.redirect("/");
+      });
+    });
+  } catch (err) {
+    return next(AppError.mapError(err));
+  }
 });
 
 router.get(
@@ -137,10 +158,16 @@ router.get(
 
 router.get(
   "/google/redirect",
-  Passport.authenticate("google"),
-  (req, res, next) => {
+  Passport.authenticate("google", { session: false }),
+  async (req, res, next) => {
     try {
-      return res.redirect("/profile");
+      req.session.regenerate((err) => {
+        if (err) return next(AppError.mapError(err));
+        req.login(req.user, (err) => {
+          if (err) return next(AppError.mapError(err));
+          return res.redirect("/profile");
+        });
+      });
     } catch (err) {
       return next(AppError.mapError(err));
     }

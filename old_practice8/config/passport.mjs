@@ -2,11 +2,13 @@ import Passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { UserModel } from "../modules/userModel.mjs";
 
-Passport.serializeUser((user, next_SessionID) => {
-  return next_SessionID(null, user._id);
+Passport.serializeUser((user_id, next_SessionID) => {
+  return next_SessionID(null, user_id);
 });
 Passport.deserializeUser(async (_id, next_SessionStore) => {
-  return next_SessionStore(null, await UserModel.findOne({ _id }));
+  let allowedData = (await UserModel.findOne({ _id })).toObject();
+  delete allowedData.userPassword;
+  return next_SessionStore(null, allowedData);
 });
 
 Passport.use(
@@ -54,7 +56,7 @@ Passport.use(
         const newUser = new UserModel(data);
         try {
           const reply = await newUser.save();
-          return next_Serialize(null, reply);
+          return next_Serialize(null, reply._id);
         } catch (err) {
           throw err;
         }
@@ -101,9 +103,9 @@ Passport.use(
           isUpdated = true;
         }
         if (isUpdated) {
-          return next_Serialize(null, isUserUpdated);
+          return next_Serialize(null, isUserUpdated._id);
         } else {
-          return next_Serialize(null, isUserExisted);
+          return next_Serialize(null, isUserExisted._id);
         }
       }
     }
