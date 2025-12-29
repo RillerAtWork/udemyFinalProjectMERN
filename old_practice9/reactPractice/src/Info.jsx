@@ -1,7 +1,7 @@
+import { useState } from "react";
 import "./styles/Info.css";
 function Info(props) {
-  console.log(123);
-  console.log(props);
+  let [cnt, setCnt] = useState(0);
   return (
     <>
       <div className="info ">
@@ -13,6 +13,13 @@ function Info(props) {
             </h1>
           );
         })}
+        <button
+          onClick={() => {
+            setCnt((cnt) => cnt + 1);
+          }}
+        >
+          {cnt}
+        </button>
       </div>
     </>
   );
