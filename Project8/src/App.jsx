@@ -1,21 +1,34 @@
-import { BrowserRouter, Routes, Route } from "react-router";
+import { createBrowserRouter, RouterProvider } from "react-router";
 import Layout from "./Layout";
-import Homepage from "./Homepage";
-import About from "./About";
-import Page404 from "./Page404";
+import Homepage from "./pages/Homepage";
+import About from "./pages/About";
+import Page404 from "./pages/Page404";
+import "./styles/style.css";
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: <Homepage />,
+      },
+      {
+        path: "about",
+        element: <About />,
+      },
+      {
+        path: "*",
+        element: <Page404 />,
+      },
+    ],
+  },
+]);
 
 function App() {
   return (
     <>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Layout />}>
-            <Route index element={<Homepage />}></Route>
-            <Route path="about" element={<About />}></Route>
-            <Route path="*" element={<Page404 />}></Route>
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      <RouterProvider router={router} />
     </>
   );
 }

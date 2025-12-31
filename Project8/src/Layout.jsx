@@ -1,4 +1,5 @@
 import { Outlet, Link } from "react-router";
+import Footer from "./components/Footer";
 
 function Layout() {
   return (
@@ -14,6 +15,7 @@ function Layout() {
         </ul>
       </nav>
       <Outlet />
+      <Footer />
     </>
   );
 }
