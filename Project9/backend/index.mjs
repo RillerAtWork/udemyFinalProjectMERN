@@ -1,11 +1,12 @@
 import "dotenv/config";
 import express from "express";
-import session from "express-session";
-import flash from "connect-flash";
 import mongoose from "mongoose";
+import cors from "cors";
+import cookieParser from "cookie-parser";
 
 const app = express();
 
+//middlewares
 app.use(express.json());
 app.use(
   express.urlencoded({
@@ -16,36 +17,43 @@ app.use(
     type: "application/x-www-form-urlencoded",
   })
 );
+app.use(cookieParser());
 app.use(
-  session({
-    secret: process.env.SESSIONS_SECRET,
-    resave: false,
-    saveUninitialized: false,
-    cookie: { secure: false },
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
   })
 );
-app.use(flash());
-app.use((req, res, next) => {
-  res.locals.success_msg = req.flash("success_msg");
-  res.locals.error_msg = req.flash("error_msg");
-  res.locals.error = req.flash("error");
-  next();
-});
 
+//DB
 mongoose.set("sanitizeFilter", true);
-import { UserModel } from "./modules/userModel.mjs";
+import { Models } from "./models/_index.mjs";
 mongoose
   .connect(process.env.MONGODB_URL, { autoIndex: false })
   .then(async () => {
     console.log("connected mongodb.");
-    const needSyncIndex = await UserModel.diffIndexes();
-    if (
-      Object.keys(needSyncIndex.toDrop).length !== 0 &&
-      Object.keys(needSyncIndex.toCreate).length !== 0
-    ) {
-      console.log(await UserModel.syncIndexes());
+    for (const M in Models) {
+      const needSyncIndex = await Models[M].diffIndexes();
+      if (
+        Object.keys(needSyncIndex.toDrop).length !== 0 ||
+        Object.keys(needSyncIndex.toCreate).length !== 0
+      ) {
+        console.log(await Models[M].syncIndexes());
+      }
     }
   })
   .catch((err) => {
     console.log(err);
   });
+
+//routes
+import { Routers } from "./routes/_index.mjs";
+app.use("/api/user", Routers.auth);
+app.use("/api/course", Routers.course);
+
+app.get("/", (req, res, next) => {
+  return res.send("123");
+});
+
+const server = app.listen(8080, () => console.log("listening on port 8080..."));
+server.on("error", () => process.exit(1));
