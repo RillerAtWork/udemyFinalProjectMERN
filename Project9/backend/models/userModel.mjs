@@ -3,7 +3,7 @@ import validator from "validator";
 import {
   argon2idHashPlimit,
   argon2idVerifyPlimit,
-} from "../tools/lmitProcessHash.mjs";
+} from "../utils/lmitProcessHash.mjs";
 
 const UserSchema = new Schema(
   {
@@ -87,7 +87,7 @@ UserSchema.index(
   }
 );
 
-import { deepRemoveNull } from "../tools/schemaTools.mjs";
+import { deepRemoveNull } from "../utils/schemaTools.mjs";
 
 const updateHooks = [
   "updateOne",

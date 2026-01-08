@@ -27,7 +27,7 @@ app.use(
 
 //DB
 mongoose.set("sanitizeFilter", true);
-import { Models } from "./models/_index.mjs";
+import { Models } from "./models/index.mjs";
 mongoose
   .connect(process.env.MONGODB_URL, { autoIndex: false })
   .then(async () => {
@@ -47,7 +47,7 @@ mongoose
   });
 
 //routes
-import { Routers } from "./routes/_index.mjs";
+import { Routers } from "./routes/index.mjs";
 app.use("/api/user", Routers.auth);
 app.use("/api/course", Routers.course);
 

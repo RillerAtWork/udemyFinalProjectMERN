@@ -3,11 +3,11 @@ import {
   signAccessToken,
   signRefreshToken,
   verifyToken,
-} from "../tools/auth/jwtTools.mjs";
-import { getHashed } from "../tools/auth/cryptoHash.mjs";
-import { joiValidator } from "../validation.mjs";
-import { AppError } from "../tools/error/appErrorHandler.mjs";
-import { Models } from "../models/_index.mjs";
+} from "../utils/jwtTools.mjs";
+import { getHashed } from "../utils/cryptoHash.mjs";
+import { zodValidator } from "../validators/zodValidator.mjs";
+import { AppError } from "../errors/appErrorHandler.mjs";
+import { Models } from "../models/index.mjs";
 export const router = express.Router();
 
 router.use((req, res, next) => {
@@ -26,21 +26,24 @@ router.post("/register", async (req, res, next) => {
     userPassword,
     userRole,
   }))(req.body);
-  const dataChecked = joiValidator.register(data);
-  if (dataChecked.error) return next(AppError.mapError(dataChecked.error));
+  const dataChecked = zodValidator.register(data);
+  if (!dataChecked.success)
+    return res
+      .status(400)
+      .json({ errors: zodValidator.prettifyError(dataChecked.error) });
 
   let foundUser = await Models.users.findOne({
-    userEmail: dataChecked.value.userEmail,
+    userEmail: dataChecked.data.userEmail,
   });
   if (foundUser && Object.keys(foundUser).length > 0)
     return next(new AppError("信箱已被註冊過了", 401));
   foundUser = await Models.users.findOne({
-    userName: dataChecked.value.userName,
+    userName: dataChecked.data.userName,
   });
   if (foundUser && Object.keys(foundUser).length > 0)
     return next(new AppError("使用者已被註冊過了", 401));
 
-  const newUser = new Models.users(dataChecked.value);
+  const newUser = new Models.users(dataChecked.data);
   foundUser = await newUser.save();
   console.log(foundUser);
   return res.send("ok");
@@ -52,18 +55,21 @@ router.post("/login", async (req, res, next) => {
     userEmail: userEmail.trim().toLowerCase(),
     userPassword,
   }))(req.body);
-  const dataChecked = joiValidator.login(data);
+  const dataChecked = zodValidator.login(data);
 
-  if (dataChecked.error) return next(AppError.mapError(dataChecked.error));
+  if (!dataChecked.success)
+    return res
+      .status(400)
+      .json({ errors: zodValidator.prettifyError(dataChecked.error) });
 
   const foundUser = await Models.users.findOne({
-    userEmail: dataChecked.value.userEmail,
+    userEmail: dataChecked.data.userEmail,
   });
   if (!foundUser || Object.keys(foundUser).length === 0)
     return next(new AppError("查無此信箱", 401));
 
   foundUser.getVerified(
-    dataChecked.value.userPassword,
+    dataChecked.data.userPassword,
     async (err, isVerified) => {
       if (err) return next(AppError.mapError(err));
       if (!isVerified) return next(new AppError("帳號或密碼輸入錯誤", 401));
@@ -127,6 +133,7 @@ router.post("/refresh", async (req, res, next) => {
   try {
     const { payload } = await verifyToken(token);
     const tokenHash = getHashed(token);
+
     const record = await Models.refreshTokens.findOne({
       tokenHash,
       revokedAt: null,
@@ -135,7 +142,6 @@ router.post("/refresh", async (req, res, next) => {
       return res
         .status(401)
         .json({ message: "refresh token not found or revoked." });
-
     if (record.expiresAt < new Date()) {
       await Models.refreshTokens.updateOne(
         { _id: record._id },
@@ -143,11 +149,22 @@ router.post("/refresh", async (req, res, next) => {
       );
       return res.status(401).json({ message: "refresh token expired." });
     }
+    if (record.deviceId !== deviceId) {
+      await Models.refreshTokens.updateOne(
+        { _id: record._id },
+        { revokedAt: new Date() }
+      );
+      return res
+        .status(401)
+        .json({ message: "device changed, need to login again" });
+    }
 
     const foundUser = await Models.users.findOne({ _id: payload.sub });
     if (!foundUser)
       return res.status(401).json({ message: "user already not existed." });
-
+    const deviceId = getHashed(
+      (req.get("user-agent") ?? "Unknown Device") + foundUser.userEmail
+    );
     await Models.refreshTokens.updateOne(
       { tokenHash, revokedAt: null },
       { revokedAt: new Date() }

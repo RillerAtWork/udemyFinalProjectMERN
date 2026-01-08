@@ -1,6 +1,6 @@
 import express from "express";
-import { AppError } from "../tools/error/appErrorHandler.mjs";
-import { jwtAuth } from "../tools/auth/jwtAuthMiddleware.mjs";
+import { AppError } from "../errors/appErrorHandler.mjs";
+import { jwtAuth } from "../middlewares/jwtAuthMiddleware.mjs";
 export const router = express.Router();
 
 router.use((req, res, next) => {

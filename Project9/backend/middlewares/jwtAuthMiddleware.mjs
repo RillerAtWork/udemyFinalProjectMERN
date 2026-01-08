@@ -1,4 +1,4 @@
-import { verifyToken } from "./jwtTools.mjs";
+import { verifyToken } from "../utils/jwtTools.mjs";
 
 export const jwtAuth = async (req, res, next) => {
   const secret = new TextEncoder().encode(process.env.JWT_SECRET);
