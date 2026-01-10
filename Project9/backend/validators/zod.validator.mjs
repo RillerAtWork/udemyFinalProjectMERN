@@ -1,4 +1,4 @@
-import { treeifyError, z } from "zod";
+import { z } from "zod";
 
 const registerSchema = z.object({
   userName: z

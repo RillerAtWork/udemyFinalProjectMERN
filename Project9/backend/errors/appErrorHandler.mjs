@@ -1,8 +1,9 @@
-export class AppError extends Error {
-  constructor(message, statusCode, details = "") {
+export class ModelMapError extends Error {
+  constructor(message, statusCode, details = "", code = "") {
     super(message);
     this.statusCode = statusCode;
     this.details = details;
+    this.code = code;
     this.isOperational = true;
   }
   static mapError(err) {
@@ -23,5 +24,15 @@ export class AppError extends Error {
       return new AppError("Database error", 500);
     }
     return new AppError("Internal server error", 500);
+  }
+}
+
+export class AuthError extends Error {
+  constructor(message = "", statusCode = 500, code = "") {
+    super(message);
+    this.isOperational = true;
+    this.name = "AuthError";
+    this.statusCode = statusCode;
+    this.code = code;
   }
 }

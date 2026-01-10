@@ -1,6 +1,6 @@
-import { CourseModel } from "./courseModel.mjs";
-import { UserModel } from "./userModel.mjs";
-import { RefreshTokenModel } from "./refreshTokenModel.mjs";
+import { UserModel } from "./user.model.mjs";
+import { CourseModel } from "./course.model.mjs";
+import { RefreshTokenModel } from "./refreshToken.model.mjs";
 export const Models = {
   users: UserModel,
   courses: CourseModel,

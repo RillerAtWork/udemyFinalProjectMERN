@@ -55,5 +55,18 @@ app.get("/", (req, res, next) => {
   return res.send("123");
 });
 
+app.use((req, res, next) => {
+  next(new AuthError("Path not found", 404, AUTH_ERROR_CODE.INVALID_PATH));
+});
+
+app.use((err, req, res, next) => {
+  console.log(err);
+  if (err.isOperational)
+    return res
+      .status(err.statusCode)
+      .json({ message: err.message, error: err });
+  return res.status(500).json({ error: err });
+});
+
 const server = app.listen(8080, () => console.log("listening on port 8080..."));
 server.on("error", () => process.exit(1));
