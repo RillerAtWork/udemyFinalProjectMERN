@@ -2,7 +2,6 @@ import { Schema, model } from "mongoose";
 
 const CourseSchema = new Schema(
   {
-    id: { type: String },
     title: {
       type: String,
       required: true,
@@ -17,6 +16,7 @@ const CourseSchema = new Schema(
     },
     instructor: {
       type: Schema.Types.ObjectId,
+      required: true,
       ref: "User",
     },
     student: {
@@ -24,7 +24,7 @@ const CourseSchema = new Schema(
       default: [],
     },
   },
-  {}
+  { timestamps: true }
 );
 
 export const CourseModel = model("Course", CourseSchema, "courses");

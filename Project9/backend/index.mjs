@@ -3,6 +3,8 @@ import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import { AUTH_ERROR_CODE } from "./errors/errorCodes.mjs";
+import { AuthError } from "./errors/appErrorHandler.mjs";
 
 const app = express();
 
