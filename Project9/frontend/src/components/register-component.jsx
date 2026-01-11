@@ -1,6 +1,11 @@
-import React, { useState } from "react";
-
-const RegisterComponent = () => {
+const RegisterComponent = (props) => {
+  let {
+    handleChangeUsername,
+    handleChangeEmail,
+    handleChangePassword,
+    handleChnageRole,
+    handleRegister,
+  } = props;
   return (
     <div style={{ padding: "3rem" }} className="col-md-12">
       <div>

@@ -1,7 +1,7 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
-const NavComponent = () => {
+const NavComponent = (props) => {
+  let { handleLogout } = props;
   return (
     <div>
       <nav>

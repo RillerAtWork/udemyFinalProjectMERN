@@ -1,8 +1,7 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import AuthService from "../services/auth.service";
 
 const LoginComponent = (props) => {
+  let { handleChangeEmail, handleChangePassword, handleLogin } = props;
   return (
     <div style={{ padding: "3rem" }} className="col-md-12">
       <div>
