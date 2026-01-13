@@ -1,14 +1,32 @@
-const RegisterComponent = (props) => {
-  let {
-    handleChangeUsername,
-    handleChangeEmail,
-    handleChangePassword,
-    handleChnageRole,
-    handleRegister,
-  } = props;
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { AuthService } from "../services/auth.service";
+const RegisterComponent = () => {
+  const navigate = useNavigate();
+  let [userName, setUserName] = useState("");
+  let [userEmail, setUserEmail] = useState("");
+  let [userPassword, setUserPassword] = useState("");
+  let [userRole, setUserRole] = useState("");
+  let [message, setMessage] = useState("");
+  const handleChangeUsername = (e) => setUserName(() => e.target.value);
+  const handleChangeEmail = (e) => setUserEmail(() => e.target.value);
+  const handleChangePassword = (e) => setUserPassword(() => e.target.value);
+  const handleChnageRole = (e) => setUserRole(() => e.target.value);
+  const handleRegister = () => {
+    AuthService.register(userName, userEmail, userPassword, userRole)
+      .then(() => {
+        window.alert("註冊成功，導向登入頁面");
+        navigate("/login");
+      })
+      .catch((err) => {
+        console.log(err.response.data);
+        setMessage(() => err.response.data.message);
+      });
+  };
   return (
     <div style={{ padding: "3rem" }} className="col-md-12">
       <div>
+        {message && <div className="alert alert-danger">{message}</div>}
         <div>
           <label htmlFor="username">用戶名稱:</label>
           <input

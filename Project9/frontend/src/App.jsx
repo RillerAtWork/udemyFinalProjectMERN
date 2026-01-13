@@ -1,7 +1,13 @@
 import { createBrowserRouter, RouterProvider } from "react-router";
-import Layout from "./Layout";
+import { useState, useEffect, useRef } from "react";
+import { AuthService } from "./services/auth.service";
+import { setAccessToken } from "./services/authStore.mjs";
+import { AuthContext } from "./services/auth-context";
+import Layout from "./components/Layout";
+import HomeComponent from "./components/home-component";
+import RegisterComponent from "./components/register-component";
+import LoginComponent from "./components/login-component";
 import Page404 from "./pages/Page404";
-import "./styles/style.css";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -9,11 +15,15 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Homepage />,
+        element: <HomeComponent />,
       },
       {
-        path: "about",
-        element: <About />,
+        path: "/register",
+        element: <RegisterComponent />,
+      },
+      {
+        path: "/login",
+        element: <LoginComponent />,
       },
       {
         path: "*",
@@ -24,11 +34,33 @@ const router = createBrowserRouter([
 ]);
 
 function App() {
-  return (
-    <>
-      <RouterProvider router={router} />
-    </>
-  );
+  let [authReady, setAuthReady] = useState(false);
+  let [isAuthenticated, setIsAuthenticated] = useState(false);
+  let loading = useRef(false);
+  useEffect(() => {
+    if (loading.current) return;
+    loading.current = true;
+    const initAuth = async () => {
+      try {
+        await AuthService.refresh();
+        setIsAuthenticated(true);
+      } catch {
+        setAccessToken(null);
+        setIsAuthenticated(false);
+      } finally {
+        setAuthReady(true);
+      }
+    };
+
+    initAuth();
+  }, []);
+  if (authReady)
+    return (
+      <AuthContext.Provider value={{ isAuthenticated, setIsAuthenticated }}>
+        <RouterProvider router={router} />
+      </AuthContext.Provider>
+    );
+  return <div>Loading...</div>;
 }
 
 export default App;

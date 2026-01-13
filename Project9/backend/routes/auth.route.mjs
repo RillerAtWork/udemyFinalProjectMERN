@@ -25,7 +25,7 @@ router.post(
   refreshTokenController.issueTokens
 );
 
-router.get("/logout", localAuthController.allLogout);
+router.post("/logout", localAuthController.allLogout);
 
 router.use((req, res, next) => {
   next(new AuthError("Auth API not found", 404, AUTH_ERROR_CODE.INVALID_PATH));

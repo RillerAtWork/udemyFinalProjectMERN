@@ -7,6 +7,7 @@ import {
   verifyRefreshToken,
 } from "../utils/jwt.util.mjs";
 import { getHashed } from "../utils/cryptoHash.util.mjs";
+import { access } from "fs";
 
 export const localRegister = async (dataChecked) => {
   try {
@@ -69,7 +70,7 @@ export const localLogin = async (token, userAgent, dataChecked) => {
           });
           if (
             record &&
-            payload.sub === record.userId.toString() &&
+            foundUser._id.equals(record.userId) &&
             payload.deviceId === record.deviceId
           )
             throw new AuthError(
@@ -77,10 +78,17 @@ export const localLogin = async (token, userAgent, dataChecked) => {
               409,
               AUTH_ERROR_CODE.ALREADY_LOGGED_IN
             );
+          else
+            console.log(
+              await Models.refreshTokens.updateOne(
+                { tokenHash: getHashed(token) },
+                { revokedAt: new Date() }
+              )
+            );
         }
 
         const deviceId = getHashed(userAgent + foundUser.userEmail);
-        const access_token = await signAccessToken({
+        const accessToken = await signAccessToken({
           sub: foundUser._id.toString(),
           email: foundUser.userEmail,
           role: foundUser.userRole,
@@ -98,7 +106,7 @@ export const localLogin = async (token, userAgent, dataChecked) => {
           expiresAt,
         });
         await saveNewRefresToken.save();
-        return { access_token, refreshToken };
+        return { accessToken, refreshToken };
       }
     );
   } catch (err) {

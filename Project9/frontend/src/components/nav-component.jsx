@@ -1,14 +1,25 @@
+import { useState } from "react";
 import { Link } from "react-router";
+import { AuthService } from "../services/auth.service";
 
-const NavComponent = (props) => {
-  let { handleLogout } = props;
+const NavComponent = () => {
+  let [message, setMessage] = useState("");
+  const handleLogout = async () => {
+    try {
+      await AuthService.logout();
+    } catch (err) {
+      const msg = err.response?.data?.message || "登出失敗，請稍後再試";
+      setMessage(msg);
+    }
+  };
   return (
     <div>
       <nav>
+        {message && <div className="alert alert-danger">{message}</div>}
         <nav className="navbar navbar-expand-lg navbar-light bg-light">
           <div className="container-fluid">
             <button
-              class="navbar-toggler"
+              className="navbar-toggler"
               type="button"
               data-bs-toggle="collapse"
               data-bs-target="#navbarNav"
@@ -16,7 +27,7 @@ const NavComponent = (props) => {
               aria-expanded="false"
               aria-label="Toggle navigation"
             >
-              <span class="navbar-toggler-icon"></span>
+              <span className="navbar-toggler-icon"></span>
             </button>
 
             <div className="collapse navbar-collapse" id="navbarNav">
@@ -40,7 +51,7 @@ const NavComponent = (props) => {
                 </li>
 
                 <li className="nav-item">
-                  <Link onClick={handleLogout} className="nav-link" to="/">
+                  <Link onClick={handleLogout} className="nav-link" to="/login">
                     登出
                   </Link>
                 </li>

@@ -55,7 +55,7 @@ export const localLogin = async (req, res, next) => {
           AUTH_ERROR_CODE.INVALID_DATA
         )
       );
-    const { access_token, refreshToken } = await localAuthService.localLogin(
+    const { accessToken, refreshToken } = await localAuthService.localLogin(
       token,
       userAgent,
       dataChecked
@@ -67,7 +67,7 @@ export const localLogin = async (req, res, next) => {
       sameSite: "lax",
       path: "/",
     });
-    res.json({ access_token });
+    res.json({ accessToken });
   } catch (err) {
     if (err.isOperational) {
       return next(new AuthError(err.message, err.statusCode, err.code));
