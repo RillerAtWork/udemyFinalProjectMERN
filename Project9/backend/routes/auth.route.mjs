@@ -22,7 +22,7 @@ router.post("/login", localAuthController.localLogin);
 router.post(
   "/refresh",
   refreshTokenAuthGuard,
-  refreshTokenController.issueTokens
+  refreshTokenController.issueTokens,
 );
 
 router.post("/logout", localAuthController.allLogout);

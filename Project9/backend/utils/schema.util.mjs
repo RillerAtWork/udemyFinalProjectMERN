@@ -6,7 +6,7 @@ export const deepRemoveNull = (obj) => {
     return Object.fromEntries(
       Object.entries(obj)
         .map(([k, v]) => [k, deepRemoveNull(v)])
-        .filter(([_, v]) => v !== null && v !== undefined)
+        .filter(([_, v]) => v !== null && v !== undefined),
     );
   }
   return obj;
@@ -16,7 +16,7 @@ export const toDotNotation = (
   obj,
   withoutArray = true,
   prefix = "",
-  result = {}
+  result = {},
 ) => {
   if (
     typeof obj !== "object" ||

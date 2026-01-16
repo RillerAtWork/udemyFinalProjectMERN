@@ -58,14 +58,14 @@ const UserSchema = new Schema(
         try {
           return cb(
             null,
-            await argon2idVerifyPlimit(this.userPassword, password)
+            await argon2idVerifyPlimit(this.userPassword, password),
           );
         } catch (err) {
           return cb(err, undefined);
         }
       },
     },
-  }
+  },
 );
 
 UserSchema.index(
@@ -75,7 +75,7 @@ UserSchema.index(
     partialFilterExpression: {
       userName: { $exists: true, $type: "string" },
     },
-  }
+  },
 );
 UserSchema.index(
   { userEmail: 1 },
@@ -84,7 +84,7 @@ UserSchema.index(
     partialFilterExpression: {
       userEmail: { $exists: true, $type: "string" },
     },
-  }
+  },
 );
 
 import { deepRemoveNull } from "../utils/schema.util.mjs";

@@ -1,4 +1,4 @@
-const HomeComponent = () => {
+function HomeComponent() {
   return (
     <>
       <main>
@@ -49,6 +49,6 @@ const HomeComponent = () => {
       </main>
     </>
   );
-};
+}
 
 export default HomeComponent;

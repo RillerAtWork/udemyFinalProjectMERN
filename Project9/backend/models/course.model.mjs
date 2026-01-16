@@ -26,7 +26,7 @@ const CourseSchema = new Schema(
       },
     ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 CourseSchema.index({ students: 1 });

@@ -1,8 +1,8 @@
-import { useAuth } from "../services/authContext";
 import { useNavigate } from "react-router";
-import { getAccessTokenPayload } from "../services/authStore.js";
+import { useAuth } from "../contexts/authContext.js";
+import { getAccessTokenPayload } from "../stores/authStore.js";
 
-const ProfileComponent = () => {
+function ProfileComponent() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const currentUser = getAccessTokenPayload();
@@ -57,6 +57,6 @@ const ProfileComponent = () => {
       </div>
     </>
   );
-};
+}
 
 export default ProfileComponent;

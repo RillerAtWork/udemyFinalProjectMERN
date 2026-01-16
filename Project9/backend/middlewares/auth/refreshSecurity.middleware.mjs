@@ -10,8 +10,8 @@ export const refreshTokenAuthGuard = async (req, res, next) => {
       new AuthError(
         "refresh token not found",
         401,
-        AUTH_ERROR_CODE.INVALID_REFRESH_TOKEN
-      )
+        AUTH_ERROR_CODE.INVALID_REFRESH_TOKEN,
+      ),
     );
   }
 
@@ -26,8 +26,8 @@ export const refreshTokenAuthGuard = async (req, res, next) => {
         new AuthError(
           "Invalid refresh token",
           401,
-          AUTH_ERROR_CODE.INVALID_REFRESH_TOKEN
-        )
+          AUTH_ERROR_CODE.INVALID_REFRESH_TOKEN,
+        ),
       );
 
     if (record.revokedAt !== null) {
@@ -37,23 +37,23 @@ export const refreshTokenAuthGuard = async (req, res, next) => {
           deviceId: record.deviceId,
           revokedAt: null,
         },
-        { revokedAt: new Date() }
+        { revokedAt: new Date() },
       );
       return next(
         new AuthError(
           "refresh token reuse detected, please login again",
           401,
-          AUTH_ERROR_CODE.INVALID_REFRESH_TOKEN
-        )
+          AUTH_ERROR_CODE.INVALID_REFRESH_TOKEN,
+        ),
       );
     }
     if (record.expiresAt < new Date()) {
       await Models.refreshTokens.updateOne(
         { _id: record._id },
-        { revokedAt: new Date() }
+        { revokedAt: new Date() },
       );
       return next(
-        new AuthError("refresh token expired", 401, "REFRESH_TOKEN_EXPIRED")
+        new AuthError("refresh token expired", 401, "REFRESH_TOKEN_EXPIRED"),
       );
     }
     const foundUser = await Models.users.findById(payload.sub);
@@ -62,20 +62,20 @@ export const refreshTokenAuthGuard = async (req, res, next) => {
         new AuthError(
           "user already not existed",
           401,
-          AUTH_ERROR_CODE.INVALID_REFRESH_TOKEN
-        )
+          AUTH_ERROR_CODE.INVALID_REFRESH_TOKEN,
+        ),
       );
     const revokeResult = await Models.refreshTokens.updateOne(
       { tokenHash, revokedAt: null },
-      { revokedAt: new Date() }
+      { revokedAt: new Date() },
     );
     if (revokeResult.matchedCount === 0) {
       return next(
         new AuthError(
           "refresh token already used once",
           401,
-          AUTH_ERROR_CODE.INVALID_REFRESH_TOKEN
-        )
+          AUTH_ERROR_CODE.INVALID_REFRESH_TOKEN,
+        ),
       );
     }
     req.TokensContent = {

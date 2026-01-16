@@ -1,4 +1,4 @@
-import { zodValidator } from "../validators/zod.validator.mjs";
+import { zodValidator } from "../validators/zod.schema.mjs";
 import { AUTH_ERROR_CODE } from "../errors/errorCodes.mjs";
 import { AuthError } from "../errors/appErrorHandler.mjs";
 import * as localAuthService from "../services/localAuth.service.mjs";
@@ -17,18 +17,10 @@ export const localRegister = async (req, res, next) => {
         new AuthError(
           zodValidator.prettifyError(dataChecked.error),
           400,
-          AUTH_ERROR_CODE.INVALID_DATA
-        )
+          AUTH_ERROR_CODE.INVALID_DATA,
+        ),
       );
-    if (await localAuthService.localRegister(dataChecked))
-      return res.send("ok");
-    return next(
-      new AuthError(
-        "internal server error",
-        500,
-        AUTH_ERROR_CODE.INTERNAL_SERVER_ERROR
-      )
-    );
+    return res.json(await localAuthService.localRegister(dataChecked));
   } catch (err) {
     if (err.isOperational) {
       return next(new AuthError(err.message, err.statusCode, err.code));
@@ -52,13 +44,13 @@ export const localLogin = async (req, res, next) => {
         new AuthError(
           zodValidator.prettifyError(dataChecked.error),
           400,
-          AUTH_ERROR_CODE.INVALID_DATA
-        )
+          AUTH_ERROR_CODE.INVALID_DATA,
+        ),
       );
     const { accessToken, refreshToken } = await localAuthService.localLogin(
       token,
       userAgent,
-      dataChecked
+      dataChecked,
     );
 
     res.cookie("refresh_token", refreshToken, {

@@ -9,8 +9,8 @@ export const jwtAuth = async (req, res, next) => {
       new AuthError(
         "access token not found",
         401,
-        AUTH_ERROR_CODE.INVALID_ACCESS_TOKEN
-      )
+        AUTH_ERROR_CODE.INVALID_ACCESS_TOKEN,
+      ),
     );
 
   const [type, token] = auth.split(" ");
@@ -19,8 +19,8 @@ export const jwtAuth = async (req, res, next) => {
       new AuthError(
         "Invalid access token",
         401,
-        AUTH_ERROR_CODE.INVALID_ACCESS_TOKEN
-      )
+        AUTH_ERROR_CODE.INVALID_ACCESS_TOKEN,
+      ),
     );
 
   try {
@@ -28,21 +28,22 @@ export const jwtAuth = async (req, res, next) => {
     req.user = payload;
     next();
   } catch (err) {
+    console.log(err.code);
     if (err.code === "ERR_JWT_EXPIRED")
       return next(
         new AuthError(
           "access token expired",
           401,
-          AUTH_ERROR_CODE.ACCESS_TOKEN_EXPIRED
-        )
+          AUTH_ERROR_CODE.ACCESS_TOKEN_EXPIRED,
+        ),
       );
 
     return next(
       new AuthError(
         "Invalid access token",
         401,
-        AUTH_ERROR_CODE.INVALID_ACCESS_TOKEN
-      )
+        AUTH_ERROR_CODE.INVALID_ACCESS_TOKEN,
+      ),
     );
   }
 };

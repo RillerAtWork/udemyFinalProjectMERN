@@ -1,10 +1,10 @@
 import { useState, useRef } from "react";
-import { useAuth } from "../services/authContext.jsx";
 import { useNavigate } from "react-router";
-import { AuthService } from "../services/auth.service.js";
-import { getAccessTokenPayload } from "../services/authStore.js";
+import { useAuth } from "../contexts/authContext.js";
+import { AuthService } from "../apis/auth.api.js";
+import { getAccessTokenPayload } from "../stores/authStore.js";
 
-const LoginComponent = () => {
+function LoginComponent() {
   const navigate = useNavigate();
   const submitRef = useRef(false);
   const { setIsAuthenticated, setCurrentUser } = useAuth();
@@ -65,6 +65,6 @@ const LoginComponent = () => {
       </div>
     </>
   );
-};
+}
 
 export default LoginComponent;

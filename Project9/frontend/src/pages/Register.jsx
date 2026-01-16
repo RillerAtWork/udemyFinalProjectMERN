@@ -1,7 +1,8 @@
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router";
-import { AuthService } from "../services/auth.service.js";
-const RegisterComponent = () => {
+import { AuthService } from "../apis/auth.api";
+
+function RegisterComponent() {
   const navigate = useNavigate();
   const submitRef = useRef(false);
   const [userName, setUserName] = useState("");
@@ -77,6 +78,6 @@ const RegisterComponent = () => {
       </div>
     </>
   );
-};
+}
 
 export default RegisterComponent;

@@ -1,7 +1,7 @@
 import axios from "axios";
-import { zodValidator } from "../validators/zod.validator.mjs";
-import { AuthService } from "./auth.service.js";
-import { getAccessToken } from "./authStore.js";
+import { zodValidator } from "../validators/zod.schema.mjs";
+import { AuthService } from "./auth.api.js";
+import { getAccessToken } from "../stores/authStore.js";
 const API_URL = "http://localhost:8080/api";
 
 const axiosInstance = axios.create({
@@ -53,7 +53,7 @@ axiosInstance.interceptors.response.use(
       window.location.href = "/login";
       return Promise.reject(refreshErr);
     }
-  }
+  },
 );
 
 export class CourseService {
@@ -94,7 +94,7 @@ export class CourseService {
     console.log(dataChecked.data);
     return axiosInstance.patch(
       `${API_URL}/course/${courseId}`,
-      dataChecked.data
+      dataChecked.data,
     );
   }
   static async deleteCourse(courseId) {

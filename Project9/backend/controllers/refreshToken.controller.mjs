@@ -16,7 +16,7 @@ export const issueTokens = async (req, res, next) => {
       return next(new AuthError(err.message, err.statusCode, err.code));
     }
     return next(
-      new AuthError(`refresh token failed: ${err.message}`, 401, err.code)
+      new AuthError(`refresh token failed: ${err.message}`, 401, err.code),
     );
   }
 };

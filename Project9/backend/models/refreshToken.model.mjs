@@ -8,7 +8,7 @@ const RefreshTokenSchema = new Schema(
     expiresAt: { type: Date, required: true },
     revokedAt: { type: Date, default: null },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 RefreshTokenSchema.index(
@@ -18,7 +18,7 @@ RefreshTokenSchema.index(
     partialFilterExpression: {
       tokenHash: { $exists: true, $type: "string" },
     },
-  }
+  },
 );
 
 RefreshTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
@@ -26,5 +26,5 @@ RefreshTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 export const RefreshTokenModel = model(
   "RefreshToken",
   RefreshTokenSchema,
-  "refreshTokens"
+  "refreshTokens",
 );

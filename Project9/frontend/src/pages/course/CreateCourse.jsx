@@ -1,86 +1,72 @@
-import { useState, useEffect, useRef } from "react";
-import { useNavigate, useLocation, useParams } from "react-router";
-import { useAuth } from "../services/authContext.jsx";
-import { getAccessTokenPayload } from "../services/authStore.js";
-import { CourseService } from "../services/course.service.js";
-import { useForceLogout } from "../hooks/useForceLogout.jsx";
+import { useState, useRef } from "react";
+import { useNavigate } from "react-router";
+import { useAuth } from "../../contexts/authContext.js";
+import { getAccessTokenPayload } from "../../stores/authStore.js";
+import { CourseService } from "../../apis/course.api.js";
 
-const EditCoursePage = () => {
+function CreateCourseComponent() {
   const navigate = useNavigate();
-  const { state } = useLocation();
-  const { courseId } = useParams();
+  const submitRef = useRef(false);
   const { isAuthenticated } = useAuth();
-  const forceLogout = useForceLogout();
   const currentUser = getAccessTokenPayload();
 
-  const submitRef = useRef(false);
-  const [course, setCourse] = useState(state?.course ?? null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [price, setPrice] = useState("");
+  const [price, setPrice] = useState(0);
   const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      if (state?.course) return;
-      try {
-        const res = await CourseService.getCourseById(courseId);
-        if (!cancelled) setCourse(res);
-      } catch (err) {
-        if (err.forceLogout) {
-          await forceLogout();
-        }
-        if (!cancelled) console.log(err);
-      }
-    })();
-    return () => (cancelled = true);
-  }, [courseId, state, forceLogout]);
-
-  const submitCourse = async () => {
+  const handleTakeToLogin = () => {
+    navigate("/login", { replace: true });
+  };
+  const postCourse = async () => {
     if (submitRef.current) return;
     try {
       submitRef.current = true;
-      await CourseService.editCourse(
-        courseId,
-        title ? title : course.title,
-        description ? description : course.description,
-        price ? price : course.price
-      );
-      window.alert("新課程已更新成功");
+      await CourseService.createCourse(title, description, price);
+      window.alert("新課程已創建成功");
+      submitRef.current = false;
       navigate("/course", { replace: true });
     } catch (err) {
-      console.log(err);
-      setMessage(err.response?.data?.message ?? "發生未知錯誤");
-    } finally {
+      console.log(err.response);
       submitRef.current = false;
+      setMessage(err.response.data);
     }
   };
 
-  if (!isAuthenticated || !currentUser)
+  if (!isAuthenticated)
     return (
       <>
         <div>
           <p>您必須先登入才能看到課程。</p>
           <button
             className="btn btn-primary btn-lg"
-            onClick={() => navigate("/login", { replace: true })}
+            onClick={handleTakeToLogin}
           >
             回到登入頁面
           </button>
         </div>
       </>
     );
-  if (!course) return <div>Loading...</div>;
   return (
     <>
       <div style={{ padding: "3rem" }}>
-        {currentUser.role !== "instructor" && (
+        {!currentUser && (
           <div>
-            <p>只有講師可以修改課程。</p>
+            <p>在發布新課程之前，您必須先登錄。</p>
+            <button
+              className="btn btn-primary btn-lg"
+              onClick={handleTakeToLogin}
+            >
+              帶我進入登錄頁面。
+            </button>
           </div>
         )}
-        {currentUser.role == "instructor" && (
+        {currentUser && currentUser.role !== "instructor" && (
+          <div>
+            <p>只有講師可以發布新課程。</p>
+          </div>
+        )}
+        {currentUser && currentUser.role == "instructor" && (
           <div className="form-group">
             <label htmlFor="exampleforTitle">課程標題：</label>
             <input
@@ -88,7 +74,6 @@ const EditCoursePage = () => {
               type="text"
               className="form-control"
               id="exampleforTitle"
-              placeholder={course.title}
               onChange={(e) => setTitle(e.target.value)}
             />
             <br />
@@ -98,7 +83,6 @@ const EditCoursePage = () => {
               id="exampleforContent"
               aria-describedby="emailHelp"
               name="content"
-              placeholder={course.description}
               onChange={(e) => setDescription(e.target.value)}
             />
             <br />
@@ -108,15 +92,10 @@ const EditCoursePage = () => {
               type="number"
               className="form-control"
               id="exampleforPrice"
-              placeholder={course.price}
               onChange={(e) => setPrice(e.target.value)}
             />
             <br />
-            <button
-              className="btn btn-primary"
-              disabled={submitRef.current}
-              onClick={submitCourse}
-            >
+            <button className="btn btn-primary" onClick={postCourse}>
               交出表單
             </button>
             <br />
@@ -131,6 +110,6 @@ const EditCoursePage = () => {
       </div>
     </>
   );
-};
+}
 
-export default EditCoursePage;
+export default CreateCourseComponent;

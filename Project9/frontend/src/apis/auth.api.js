@@ -1,6 +1,6 @@
 import axios from "axios";
-import { setAccessToken } from "./authStore.js";
-import { zodValidator } from "../validators/zod.validator.mjs";
+import { setAccessToken } from "../stores/authStore.js";
+import { zodValidator } from "../validators/zod.schema.mjs";
 const API_URL = "http://localhost:8080/api";
 
 export class AuthService {
@@ -27,7 +27,7 @@ export class AuthService {
         headers: {
           "Content-Type": "application/json",
         },
-      }
+      },
     );
     setAccessToken(res.data.accessToken);
     return res.data.accessToken;
@@ -41,7 +41,7 @@ export class AuthService {
         headers: {
           "Content-Type": "application/json",
         },
-      }
+      },
     );
     console.log(res.status);
     setAccessToken(null);

@@ -17,14 +17,14 @@ app.use(
     limit: "1mb",
     parameterLimit: 5000,
     type: "application/x-www-form-urlencoded",
-  })
+  }),
 );
 app.use(cookieParser());
 app.use(
   cors({
     origin: "http://localhost:5173",
     credentials: true,
-  })
+  }),
 );
 
 //DB

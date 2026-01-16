@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
-import { CourseService } from "../services/course.service.js";
-import { useForceLogout } from "../hooks/useForceLogout.jsx";
-import { useAuth } from "../services/authContext.jsx";
+import { CourseService } from "../../apis/course.api.js";
+import { useForceLogout } from "../../hooks/useForceLogout.js";
+import { useAuth } from "../../contexts/authContext.js";
 
-const CourseComponent = () => {
+function CourseComponent() {
   const { isAuthenticated, currentUser } = useAuth();
   const clickRef = useRef(false);
   const forceLogout = useForceLogout();
@@ -33,7 +33,7 @@ const CourseComponent = () => {
         ...prev,
         myCourses: prev.myCourses.filter((course) => course._id !== courseId),
         myEnrolledCourses: prev.myEnrolledCourses.filter(
-          (course) => course._id !== courseId
+          (course) => course._id !== courseId,
         ),
       }));
     } catch (err) {
@@ -210,6 +210,6 @@ const CourseComponent = () => {
       </div>
     </>
   );
-};
+}
 
 export default CourseComponent;

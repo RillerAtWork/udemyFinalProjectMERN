@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 import { CourseService } from "../services/course.service.js";
 
-const EnrollCourseComponent = (props) => {
+function EnrollCourseComponent(props) {
   let { currentUser } = props;
   const navigate = useNavigate();
   let [searchInput, setSearchInput] = useState("");
@@ -91,6 +91,6 @@ const EnrollCourseComponent = (props) => {
       </div>
     </>
   );
-};
+}
 
 export default EnrollCourseComponent;

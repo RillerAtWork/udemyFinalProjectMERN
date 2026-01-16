@@ -1,9 +1,9 @@
 import { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router";
-import { AuthService } from "../services/auth.service.js";
-import { useAuth } from "../services/authContext.jsx";
-import { getAccessTokenPayload } from "../services/authStore.js";
-const NavComponent = () => {
+import { AuthService } from "../apis/auth.api.js";
+import { useAuth } from "../contexts/authContext.js";
+import { getAccessTokenPayload } from "../stores/authStore.js";
+function NavComponent() {
   const navigate = useNavigate();
   const clickRef = useRef(false);
   const [message, setMessage] = useState("");
@@ -119,6 +119,6 @@ const NavComponent = () => {
       </div>
     </>
   );
-};
+}
 
 export default NavComponent;

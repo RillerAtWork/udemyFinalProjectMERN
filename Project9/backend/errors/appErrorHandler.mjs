@@ -11,7 +11,7 @@ export class ModelMapError extends Error {
       return new AppError(
         "Validation failed",
         422,
-        Object.values(err.errors).map((e) => e.message)
+        Object.values(err.errors).map((e) => e.message),
       );
     }
     if (err.name === "CastError") {
