@@ -1,12 +1,17 @@
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { useState, useEffect, useRef } from "react";
 import { AuthService } from "./services/auth.service";
-import { setAccessToken } from "./services/authStore.mjs";
+import {
+  setAccessToken,
+  getAccessTokenPayload,
+} from "./services/authStore.mjs";
 import { AuthContext } from "./services/auth-context";
 import Layout from "./components/Layout";
 import HomeComponent from "./components/home-component";
 import RegisterComponent from "./components/register-component";
 import LoginComponent from "./components/login-component";
+import ProfileComponent from "./components/profile-component";
+import CourseComponent from "./components/course-component";
 import Page404 from "./pages/Page404";
 const router = createBrowserRouter([
   {
@@ -26,6 +31,14 @@ const router = createBrowserRouter([
         element: <LoginComponent />,
       },
       {
+        path: "/profile",
+        element: <ProfileComponent />,
+      },
+      {
+        path: "/course",
+        element: <CourseComponent />,
+      },
+      {
         path: "*",
         element: <Page404 />,
       },
@@ -34,9 +47,10 @@ const router = createBrowserRouter([
 ]);
 
 function App() {
-  let [authReady, setAuthReady] = useState(false);
-  let [isAuthenticated, setIsAuthenticated] = useState(false);
-  let loading = useRef(false);
+  const [authReady, setAuthReady] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
+  const loading = useRef(false);
   useEffect(() => {
     if (loading.current) return;
     loading.current = true;
@@ -44,19 +58,29 @@ function App() {
       try {
         await AuthService.refresh();
         setIsAuthenticated(true);
+        setCurrentUser(getAccessTokenPayload());
       } catch {
         setAccessToken(null);
+        setCurrentUser(null);
         setIsAuthenticated(false);
       } finally {
         setAuthReady(true);
       }
+      loading.current = false;
     };
 
     initAuth();
   }, []);
   if (authReady)
     return (
-      <AuthContext.Provider value={{ isAuthenticated, setIsAuthenticated }}>
+      <AuthContext.Provider
+        value={{
+          isAuthenticated,
+          setIsAuthenticated,
+          currentUser,
+          setCurrentUser,
+        }}
+      >
         <RouterProvider router={router} />
       </AuthContext.Provider>
     );

@@ -1,26 +1,27 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router";
 import { AuthService } from "../services/auth.service";
 const RegisterComponent = () => {
   const navigate = useNavigate();
-  let [userName, setUserName] = useState("");
-  let [userEmail, setUserEmail] = useState("");
-  let [userPassword, setUserPassword] = useState("");
-  let [userRole, setUserRole] = useState("");
-  let [message, setMessage] = useState("");
-  const handleChangeUsername = (e) => setUserName(() => e.target.value);
-  const handleChangeEmail = (e) => setUserEmail(() => e.target.value);
-  const handleChangePassword = (e) => setUserPassword(() => e.target.value);
-  const handleChnageRole = (e) => setUserRole(() => e.target.value);
+  const submitRef = useRef(false);
+  const [userName, setUserName] = useState("");
+  const [userEmail, setUserEmail] = useState("");
+  const [userPassword, setUserPassword] = useState("");
+  const [userRole, setUserRole] = useState("");
+  const [message, setMessage] = useState("");
   const handleRegister = () => {
+    if (submitRef.current) return;
+    submitRef.current = true;
     AuthService.register(userName, userEmail, userPassword, userRole)
       .then(() => {
         window.alert("註冊成功，導向登入頁面");
+        submitRef.current = false;
         navigate("/login");
       })
       .catch((err) => {
         console.log(err.response.data);
         setMessage(() => err.response.data.message);
+        submitRef.current = false;
       });
   };
   return (
@@ -30,7 +31,7 @@ const RegisterComponent = () => {
         <div>
           <label htmlFor="username">用戶名稱:</label>
           <input
-            onChange={handleChangeUsername}
+            onChange={(e) => setUserName(() => e.target.value)}
             type="text"
             className="form-control"
             name="username"
@@ -40,7 +41,7 @@ const RegisterComponent = () => {
         <div className="form-group">
           <label htmlFor="email">電子信箱：</label>
           <input
-            onChange={handleChangeEmail}
+            onChange={(e) => setUserEmail(() => e.target.value)}
             type="text"
             className="form-control"
             name="email"
@@ -50,7 +51,7 @@ const RegisterComponent = () => {
         <div className="form-group">
           <label htmlFor="password">密碼：</label>
           <input
-            onChange={handleChangePassword}
+            onChange={(e) => setUserPassword(() => e.target.value)}
             type="password"
             className="form-control"
             name="password"
@@ -61,7 +62,7 @@ const RegisterComponent = () => {
         <div className="form-group">
           <label htmlFor="password">身份：</label>
           <input
-            onChange={handleChnageRole}
+            onChange={(e) => setUserRole(() => e.target.value)}
             type="text"
             className="form-control"
             placeholder="只能填入student或是instructor這兩個選項其一"

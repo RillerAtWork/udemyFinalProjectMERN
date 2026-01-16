@@ -1,4 +1,5 @@
 import express from "express";
+import mongoose from "mongoose";
 import { jwtAuth } from "../middlewares/auth/accessJwtAuth.middleware.mjs";
 import { AUTH_ERROR_CODE } from "../errors/errorCodes.mjs";
 import { AuthError } from "../errors/appErrorHandler.mjs";
@@ -11,10 +12,6 @@ router.use((req, res, next) => {
   next();
 });
 
-router.get("/testCourseAPI", jwtAuth, (req, res, next) => {
-  return res.send("Course testAPI here. \n" + JSON.stringify(req.user));
-});
-
 router.get("/", async (req, res, next) => {
   const foundCourses = await Models.courses
     .find({})
@@ -23,7 +20,46 @@ router.get("/", async (req, res, next) => {
   return res.json(foundCourses);
 });
 
+router.get("/me", jwtAuth, async (req, res, next) => {
+  if (!req.user || Object.keys(req.user).length === 0) {
+    return next(
+      new AuthError(
+        "Invalid access token",
+        401,
+        AUTH_ERROR_CODE.INVALID_ACCESS_TOKEN
+      )
+    );
+  }
+  const foundUser = await Models.users.findById(req.user.sub);
+  if (!foundUser || Object.keys(foundUser).length === 0) {
+    return next(
+      new AuthError("user not found", 401, AUTH_ERROR_CODE.USER_NOT_FOUND)
+    );
+  }
+  if (foundUser.isInstructor()) {
+    const myCourses = await Models.courses.find({
+      instructor: foundUser._id,
+    });
+    const myEnrolledCourses = await Models.courses.find({
+      students: foundUser._id,
+    });
+    return res.json({ myCourses, myEnrolledCourses });
+  }
+  if (foundUser.isStudent()) {
+    const myEnrolledCourses = await Models.courses.find({
+      students: foundUser._id,
+    });
+    return res.json({ myEnrolledCourses });
+  }
+});
+
 router.get("/:_id", async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params._id)) {
+    return next(
+      new AuthError("Invalid course id", 400, AUTH_ERROR_CODE.INVALID_PARAMS)
+    );
+  }
+
   const foundCourse = await Models.courses
     .findById(req.params._id)
     .populate("instructor", ["userName", "userEmail"]);
@@ -57,9 +93,9 @@ router.post("/", jwtAuth, async (req, res, next) => {
   }
 
   const data = (({ title, description, price }) => ({
-    title: title ?? title.trim(),
-    description: description ?? description.trim(),
-    price: price ?? Number(price),
+    title: title?.trim(),
+    description: description?.trim(),
+    price: Number(price),
   }))(req.body);
   const dataChecked = zodValidator.course(data);
 
@@ -81,6 +117,11 @@ router.post("/", jwtAuth, async (req, res, next) => {
 });
 
 router.patch("/:_id", jwtAuth, async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params._id)) {
+    return next(
+      new AuthError("Invalid course id", 400, AUTH_ERROR_CODE.INVALID_PARAMS)
+    );
+  }
   if (!req.user || Object.keys(req.user).length === 0) {
     return next(
       new AuthError(
@@ -143,6 +184,11 @@ router.patch("/:_id", jwtAuth, async (req, res, next) => {
 });
 
 router.delete("/:_id", jwtAuth, async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params._id)) {
+    return next(
+      new AuthError("Invalid course id", 400, AUTH_ERROR_CODE.INVALID_PARAMS)
+    );
+  }
   if (!req.user || Object.keys(req.user).length === 0) {
     return next(
       new AuthError(

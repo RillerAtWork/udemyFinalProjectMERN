@@ -1,12 +1,11 @@
 import axios from "axios";
-import { jwtDecode } from "jwt-decode";
-import { getAccessToken, setAccessToken } from "./authStore.mjs";
-const API_URL = "http://localhost:8080/api/user";
+import { setAccessToken } from "./authStore.mjs";
+const API_URL = "http://localhost:8080/api";
 
 export class AuthService {
   static async login(userEmail, userPassword) {
     const res = await axios.post(
-      `${API_URL}/login`,
+      `${API_URL}/user/login`,
       {
         userEmail,
         userPassword,
@@ -14,12 +13,12 @@ export class AuthService {
       { withCredentials: true }
     );
     setAccessToken(res.data.accessToken);
-    return jwtDecode(getAccessToken());
+    return res.data;
   }
 
   static async refresh() {
     const res = await axios.post(
-      `${API_URL}/refresh`,
+      `${API_URL}/user/refresh`,
       {},
       {
         withCredentials: true,
@@ -29,11 +28,11 @@ export class AuthService {
       }
     );
     setAccessToken(res.data.accessToken);
-    return jwtDecode(getAccessToken());
+    return res.data.accessToken;
   }
   static async logout() {
     const res = await axios.post(
-      `${API_URL}/logout`,
+      `${API_URL}/user/logout`,
       {},
       {
         withCredentials: true,
@@ -46,7 +45,7 @@ export class AuthService {
     setAccessToken(null);
   }
   static async register(userName, userEmail, userPassword, userRole) {
-    return axios.post(`${API_URL}/register`, {
+    return axios.post(`${API_URL}/user/register`, {
       userName,
       userEmail,
       userPassword,

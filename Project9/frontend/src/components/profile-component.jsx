@@ -1,9 +1,30 @@
-const ProfileComponent = (props) => {
-  let { currentUser } = props;
+import { useAuth } from "../services/auth-context";
+import { useNavigate } from "react-router";
+import { getAccessTokenPayload } from "../services/authStore.mjs";
 
+const ProfileComponent = () => {
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const currentUser = getAccessTokenPayload();
+  const handleTakeToLogin = () => {
+    navigate("/login", { replace: true });
+  };
+  if (!isAuthenticated)
+    return (
+      <>
+        <div>
+          <p>在獲取您的個人資料之前，您必須先登錄。</p>
+          <button
+            className="btn btn-primary btn-lg"
+            onClick={handleTakeToLogin}
+          >
+            回到登入頁面
+          </button>
+        </div>
+      </>
+    );
   return (
     <div style={{ padding: "3rem" }}>
-      {!currentUser && <div>在獲取您的個人資料之前，您必須先登錄。</div>}
       {currentUser && (
         <div>
           <h2>以下是您的個人檔案：</h2>
@@ -12,22 +33,22 @@ const ProfileComponent = (props) => {
             <tbody>
               <tr>
                 <td>
-                  <strong>姓名：{currentUser.user.username}</strong>
+                  <strong>姓名：{currentUser.name}</strong>
                 </td>
               </tr>
               <tr>
                 <td>
-                  <strong>您的用戶ID: {currentUser.user._id}</strong>
+                  <strong>您的用戶ID: {currentUser.sub}</strong>
                 </td>
               </tr>
               <tr>
                 <td>
-                  <strong>您註冊的電子信箱: {currentUser.user.email}</strong>
+                  <strong>您註冊的電子信箱: {currentUser.email}</strong>
                 </td>
               </tr>
               <tr>
                 <td>
-                  <strong>身份: {currentUser.user.role}</strong>
+                  <strong>身份: {currentUser.role}</strong>
                 </td>
               </tr>
             </tbody>

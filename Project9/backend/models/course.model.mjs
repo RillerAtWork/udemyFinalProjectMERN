@@ -19,12 +19,16 @@ const CourseSchema = new Schema(
       required: true,
       ref: "User",
     },
-    student: {
-      type: [String],
-      default: [],
-    },
+    students: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
   },
   { timestamps: true }
 );
+
+CourseSchema.index({ students: 1 });
 
 export const CourseModel = model("Course", CourseSchema, "courses");

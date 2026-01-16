@@ -1,18 +1,24 @@
 import { useState } from "react";
+import { useAuth } from "../services/auth-context";
 import { useNavigate } from "react-router";
 import { AuthService } from "../services/auth.service";
+import { getAccessTokenPayload } from "../services/authStore.mjs";
 
 const LoginComponent = () => {
   const navigate = useNavigate();
-  let [userEmail, setUserEmail] = useState("");
-  let [userPassword, setUserPassword] = useState("");
-  let [message, setMessage] = useState("");
+  const { setIsAuthenticated, setCurrentUser } = useAuth();
+  const [userEmail, setUserEmail] = useState("");
+  const [userPassword, setUserPassword] = useState("");
+  const [message, setMessage] = useState("");
   const handleLogin = async () => {
     try {
       await AuthService.login(userEmail, userPassword);
       alert("登入成功");
-      navigate("/profile");
+      setIsAuthenticated(true);
+      setCurrentUser(getAccessTokenPayload());
+      navigate("/profile", { replace: true });
     } catch (err) {
+      console.log(err);
       console.log(err);
       const msg = err.response?.data?.message || "登入失敗，請稍後再試";
       setMessage(msg);

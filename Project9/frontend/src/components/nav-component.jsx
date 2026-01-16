@@ -1,13 +1,21 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { AuthService } from "../services/auth.service";
-
+import { useAuth } from "../services/auth-context";
+import { getAccessTokenPayload } from "../services/authStore.mjs";
 const NavComponent = () => {
-  let [message, setMessage] = useState("");
+  const navigate = useNavigate();
+  const [message, setMessage] = useState("");
+  const payload = getAccessTokenPayload();
+  const { isAuthenticated, setIsAuthenticated, setCurrentUser } = useAuth();
   const handleLogout = async () => {
     try {
       await AuthService.logout();
+      setIsAuthenticated(false);
+      setCurrentUser(null);
+      navigate("login", { replace: true });
     } catch (err) {
+      console.log(err);
       const msg = err.response?.data?.message || "登出失敗，請稍後再試";
       setMessage(msg);
     }
@@ -38,47 +46,65 @@ const NavComponent = () => {
                   </Link>
                 </li>
 
-                <li className="nav-item">
-                  <Link className="nav-link" to="/register">
-                    註冊會員
-                  </Link>
-                </li>
+                {!isAuthenticated && (
+                  <li className="nav-item">
+                    <Link className="nav-link" to="/register">
+                      註冊會員
+                    </Link>
+                  </li>
+                )}
 
-                <li className="nav-item">
-                  <Link className="nav-link" to="/login">
-                    會員登入
-                  </Link>
-                </li>
+                {!isAuthenticated && (
+                  <li className="nav-item">
+                    <Link className="nav-link" to="/login">
+                      會員登入
+                    </Link>
+                  </li>
+                )}
 
-                <li className="nav-item">
-                  <Link onClick={handleLogout} className="nav-link" to="/login">
-                    登出
-                  </Link>
-                </li>
+                {isAuthenticated && (
+                  <li className="nav-item">
+                    <Link
+                      onClick={handleLogout}
+                      className="nav-link"
+                      to="/login"
+                    >
+                      登出
+                    </Link>
+                  </li>
+                )}
 
-                <li className="nav-item">
-                  <Link className="nav-link" to="/profile">
-                    個人頁面
-                  </Link>
-                </li>
+                {isAuthenticated && (
+                  <li className="nav-item">
+                    <Link className="nav-link" to="/profile">
+                      個人頁面
+                    </Link>
+                  </li>
+                )}
 
-                <li className="nav-item">
-                  <Link className="nav-link" to="/course">
-                    課程頁面
-                  </Link>
-                </li>
+                {isAuthenticated && (
+                  <li className="nav-item">
+                    <Link className="nav-link" to="/course">
+                      課程頁面
+                    </Link>
+                  </li>
+                )}
 
-                <li className="nav-item">
-                  <Link className="nav-link" to="/postCourse">
-                    新增課程
-                  </Link>
-                </li>
+                {isAuthenticated && payload?.role === "instructor" && (
+                  <li className="nav-item">
+                    <Link className="nav-link" to="/postCourse">
+                      新增課程
+                    </Link>
+                  </li>
+                )}
 
-                <li className="nav-item">
-                  <Link className="nav-link" to="/enroll">
-                    註冊課程
-                  </Link>
-                </li>
+                {isAuthenticated && payload?.role === "student" && (
+                  <li className="nav-item">
+                    <Link className="nav-link" to="/enroll">
+                      註冊課程
+                    </Link>
+                  </li>
+                )}
               </ul>
             </div>
           </div>

@@ -81,6 +81,7 @@ export const refreshTokenAuthGuard = async (req, res, next) => {
     req.TokensContent = {
       accessTokenPayload: {
         sub: payload.sub,
+        name: foundUser.userName,
         email: foundUser.userEmail,
         role: foundUser.userRole,
         deviceId: record.deviceId,

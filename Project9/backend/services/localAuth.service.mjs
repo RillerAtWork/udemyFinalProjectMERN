@@ -7,7 +7,6 @@ import {
   verifyRefreshToken,
 } from "../utils/jwt.util.mjs";
 import { getHashed } from "../utils/cryptoHash.util.mjs";
-import { access } from "fs";
 
 export const localRegister = async (dataChecked) => {
   try {
@@ -90,6 +89,7 @@ export const localLogin = async (token, userAgent, dataChecked) => {
         const deviceId = getHashed(userAgent + foundUser.userEmail);
         const accessToken = await signAccessToken({
           sub: foundUser._id.toString(),
+          name: foundUser.userName,
           email: foundUser.userEmail,
           role: foundUser.userRole,
           deviceId,

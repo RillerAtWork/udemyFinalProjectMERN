@@ -10,7 +10,7 @@ const PostCourseComponent = (props) => {
   let [message, setMessage] = useState("");
   const navigate = useNavigate();
   const handleTakeToLogin = () => {
-    navigate("/login");
+    navigate("/login", { replace: true });
   };
   const handleChangeTitle = (e) => {
     setTitle(e.target.value);

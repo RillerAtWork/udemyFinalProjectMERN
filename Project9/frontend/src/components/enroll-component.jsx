@@ -8,7 +8,7 @@ const EnrollComponent = (props) => {
   let [searchInput, setSearchInput] = useState("");
   let [searchResult, setSearchResult] = useState(null);
   const handleTakeToLogin = () => {
-    navigate("/login");
+    navigate("/login", { replace: true });
   };
   const handleChangeInput = (e) => {
     setSearchInput(e.target.value);
