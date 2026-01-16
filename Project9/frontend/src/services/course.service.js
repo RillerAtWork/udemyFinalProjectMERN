@@ -1,6 +1,7 @@
 import axios from "axios";
-import { AuthService } from "./auth.service";
-import { getAccessToken } from "./authStore.mjs";
+import { zodValidator } from "../validators/zod.validator.mjs";
+import { AuthService } from "./auth.service.js";
+import { getAccessToken } from "./authStore.js";
 const API_URL = "http://localhost:8080/api";
 
 const axiosInstance = axios.create({
@@ -22,7 +23,6 @@ axiosInstance.interceptors.response.use(
   (res) => res,
   async (err) => {
     const originalRequest = err.config;
-
     if (
       !err.response ||
       err.response?.status !== 401 ||
@@ -65,12 +65,39 @@ export class CourseService {
     const res = await axiosInstance.get(`${API_URL}/course/me`);
     return res.data;
   }
-  static async createCourse(title, description, price, instructor) {
-    return axiosInstance.post(`${API_URL}/`, {
+  static async getCourseById(courseId) {
+    const res = await axiosInstance.get(`${API_URL}/course/${courseId}`);
+    return res.data;
+  }
+  static async createCourse(title, description, price) {
+    const dataChecked = zodValidator.course({
+      title: title?.trim(),
+      description: description?.trim(),
+      price: Number(price),
+    });
+    if (!dataChecked.success)
+      throw zodValidator.treeifyError(dataChecked.error);
+    return axiosInstance.post(`${API_URL}/course`, {
       title,
       description,
       price,
-      instructor,
     });
+  }
+  static async editCourse(courseId, title, description, price) {
+    const dataChecked = zodValidator.course({
+      title: title?.trim(),
+      description: description?.trim(),
+      price: Number(price),
+    });
+    if (!dataChecked.success)
+      throw zodValidator.treeifyError(dataChecked.error);
+    console.log(dataChecked.data);
+    return axiosInstance.patch(
+      `${API_URL}/course/${courseId}`,
+      dataChecked.data
+    );
+  }
+  static async deleteCourse(courseId) {
+    return axiosInstance.delete(`${API_URL}/course/${courseId}`);
   }
 }

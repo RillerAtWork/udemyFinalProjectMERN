@@ -1,5 +1,5 @@
 import { Outlet } from "react-router";
-import Nav from "./nav-component";
+import Nav from "./NavComponent";
 
 const Layout = () => {
   return (

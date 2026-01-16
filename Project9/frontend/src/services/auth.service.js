@@ -1,17 +1,19 @@
 import axios from "axios";
-import { setAccessToken } from "./authStore.mjs";
+import { setAccessToken } from "./authStore.js";
+import { zodValidator } from "../validators/zod.validator.mjs";
 const API_URL = "http://localhost:8080/api";
 
 export class AuthService {
   static async login(userEmail, userPassword) {
-    const res = await axios.post(
-      `${API_URL}/user/login`,
-      {
-        userEmail,
-        userPassword,
-      },
-      { withCredentials: true }
-    );
+    const dataChecked = zodValidator.login({
+      userEmail: userEmail.trim().toLowerCase(),
+      userPassword,
+    });
+    if (!dataChecked.success)
+      throw zodValidator.treeifyError(dataChecked.error);
+    const res = await axios.post(`${API_URL}/user/login`, dataChecked.data, {
+      withCredentials: true,
+    });
     setAccessToken(res.data.accessToken);
     return res.data;
   }
@@ -45,11 +47,14 @@ export class AuthService {
     setAccessToken(null);
   }
   static async register(userName, userEmail, userPassword, userRole) {
-    return axios.post(`${API_URL}/user/register`, {
-      userName,
-      userEmail,
+    const dataChecked = zodValidator.register({
+      userName: userName.trim(),
+      userEmail: userEmail.trim().toLowerCase(),
       userPassword,
       userRole,
     });
+    if (!dataChecked.success)
+      throw zodValidator.treeifyError(dataChecked.error);
+    return axios.post(`${API_URL}/user/register`, dataChecked.data);
   }
 }

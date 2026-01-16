@@ -1,6 +1,6 @@
-import { useAuth } from "../services/auth-context";
+import { useAuth } from "../services/authContext";
 import { useNavigate } from "react-router";
-import { getAccessTokenPayload } from "../services/authStore.mjs";
+import { getAccessTokenPayload } from "../services/authStore.js";
 
 const ProfileComponent = () => {
   const navigate = useNavigate();
@@ -9,7 +9,7 @@ const ProfileComponent = () => {
   const handleTakeToLogin = () => {
     navigate("/login", { replace: true });
   };
-  if (!isAuthenticated)
+  if (!isAuthenticated || !currentUser)
     return (
       <>
         <div>
@@ -24,8 +24,8 @@ const ProfileComponent = () => {
       </>
     );
   return (
-    <div style={{ padding: "3rem" }}>
-      {currentUser && (
+    <>
+      <div style={{ padding: "3rem" }}>
         <div>
           <h2>以下是您的個人檔案：</h2>
 
@@ -54,8 +54,8 @@ const ProfileComponent = () => {
             </tbody>
           </table>
         </div>
-      )}
-    </div>
+      </div>
+    </>
   );
 };
 

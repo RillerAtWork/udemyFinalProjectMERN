@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router";
-import { useAuth } from "../services/auth-context";
-import { AuthService } from "../services/auth.service";
+import { useAuth } from "../services/authContext.jsx";
+import { AuthService } from "../services/auth.service.js";
 import { useCallback } from "react";
 
 export const useForceLogout = () => {

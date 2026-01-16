@@ -1,17 +1,16 @@
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { useState, useEffect, useRef } from "react";
 import { AuthService } from "./services/auth.service";
-import {
-  setAccessToken,
-  getAccessTokenPayload,
-} from "./services/authStore.mjs";
-import { AuthContext } from "./services/auth-context";
+import { setAccessToken, getAccessTokenPayload } from "./services/authStore.js";
+import { AuthContext } from "./services/authContext";
 import Layout from "./components/Layout";
-import HomeComponent from "./components/home-component";
-import RegisterComponent from "./components/register-component";
-import LoginComponent from "./components/login-component";
-import ProfileComponent from "./components/profile-component";
-import CourseComponent from "./components/course-component";
+import HomeComponent from "./components/HomeComponent";
+import RegisterComponent from "./components/RegisterComponent";
+import LoginComponent from "./components/LoginComponent";
+import ProfileComponent from "./components/ProfileComponent";
+import CourseComponent from "./components/CourseComponent";
+import PostCourseComponent from "./components/CreateCourseComponent";
+import EditCoursePage from "./components/EditCoursePage";
 import Page404 from "./pages/Page404";
 const router = createBrowserRouter([
   {
@@ -37,6 +36,14 @@ const router = createBrowserRouter([
       {
         path: "/course",
         element: <CourseComponent />,
+      },
+      {
+        path: "/postcourse",
+        element: <PostCourseComponent />,
+      },
+      {
+        path: "/course/edit/:courseId",
+        element: <EditCoursePage />,
       },
       {
         path: "*",

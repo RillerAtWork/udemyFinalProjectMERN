@@ -53,7 +53,7 @@ export const localLogin = async (token, userAgent, dataChecked) => {
     return await foundUser.getVerified(
       dataChecked.data.userPassword,
       async (err, isVerified) => {
-        if (err) throw ModelMapError.mapError(err);
+        if (err) throw err;
         if (!isVerified)
           throw new AuthError(
             "帳號或密碼輸入錯誤",
