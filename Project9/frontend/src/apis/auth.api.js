@@ -3,6 +3,7 @@ import { setAccessToken } from "../stores/authStore.js";
 import { zodValidator } from "../validators/zod.schema.mjs";
 const API_URL = "http://localhost:8080/api";
 
+let internalRefreshPromise = null;
 export class AuthService {
   static async login(userEmail, userPassword) {
     const dataChecked = zodValidator.login({
@@ -19,18 +20,28 @@ export class AuthService {
   }
 
   static async refresh() {
-    const res = await axios.post(
-      `${API_URL}/user/refresh`,
-      {},
-      {
-        withCredentials: true,
-        headers: {
-          "Content-Type": "application/json",
+    if (internalRefreshPromise) return internalRefreshPromise;
+
+    internalRefreshPromise = axios
+      .post(
+        `${API_URL}/user/refresh`,
+        {},
+        {
+          withCredentials: true,
+          headers: {
+            "Content-Type": "application/json",
+          },
         },
-      },
-    );
-    setAccessToken(res.data.accessToken);
-    return res.data.accessToken;
+      )
+      .then((res) => {
+        const token = res.data.accessToken;
+        setAccessToken(token);
+        return token;
+      })
+      .finally(() => {
+        internalRefreshPromise = null;
+      });
+    return internalRefreshPromise;
   }
   static async logout() {
     const res = await axios.post(

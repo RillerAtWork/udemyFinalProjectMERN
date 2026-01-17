@@ -4,6 +4,8 @@ import { AuthService } from "./auth.api.js";
 import { getAccessToken } from "../stores/authStore.js";
 const API_URL = "http://localhost:8080/api";
 
+let refreshPromise = null;
+
 const axiosInstance = axios.create({
   baseURL: API_URL,
   withCredentials: true,
@@ -17,8 +19,6 @@ axiosInstance.interceptors.request.use((config) => {
   return config;
 });
 
-let refreshPromise = null;
-
 axiosInstance.interceptors.response.use(
   (res) => res,
   async (err) => {
@@ -26,10 +26,9 @@ axiosInstance.interceptors.response.use(
     if (
       !err.response ||
       err.response?.status !== 401 ||
-      err.response?.data?.error?.code !== "ACCESS_TOKEN_EXPIRED" ||
+      err.response?.data?.code !== "ACCESS_TOKEN_EXPIRED" ||
       originalRequest.url.includes("/user/refresh")
     ) {
-      err.forceLogout = true;
       return Promise.reject(err);
     }
 
@@ -49,8 +48,9 @@ axiosInstance.interceptors.response.use(
       originalRequest.headers.Authorization = `Bearer ${newToken}`;
       return axiosInstance(originalRequest);
     } catch (refreshErr) {
-      await AuthService.logout();
-      window.location.href = "/login";
+      console.log(refreshErr);
+      if (refreshErr.response?.data?.code !== "TOKEN_ROTATED_RECENTLY")
+        refreshErr.forceLogout = true;
       return Promise.reject(refreshErr);
     }
   },
@@ -58,15 +58,23 @@ axiosInstance.interceptors.response.use(
 
 export class CourseService {
   static async getAllCourses() {
-    const res = await axiosInstance.get(`${API_URL}/course`);
+    const res = await axiosInstance.get("/course");
     return res.data;
   }
   static async getCoursesByUser() {
-    const res = await axiosInstance.get(`${API_URL}/course/me`);
+    const res = await axiosInstance.get("/course/me");
+    return res.data;
+  }
+  static async getCourseAvailable() {
+    const res = await axiosInstance.get("/course/available");
     return res.data;
   }
   static async getCourseById(courseId) {
-    const res = await axiosInstance.get(`${API_URL}/course/${courseId}`);
+    const res = await axiosInstance.get(`/course/${courseId}`);
+    return res.data;
+  }
+  static async searchCourseByName(courseName) {
+    const res = await axiosInstance.get(`/course/search?q=${courseName}`);
     return res.data;
   }
   static async createCourse(title, description, price) {
@@ -77,7 +85,7 @@ export class CourseService {
     });
     if (!dataChecked.success)
       throw zodValidator.treeifyError(dataChecked.error);
-    return axiosInstance.post(`${API_URL}/course`, {
+    return axiosInstance.post("/course", {
       title,
       description,
       price,
@@ -91,13 +99,18 @@ export class CourseService {
     });
     if (!dataChecked.success)
       throw zodValidator.treeifyError(dataChecked.error);
-    console.log(dataChecked.data);
-    return axiosInstance.patch(
-      `${API_URL}/course/${courseId}`,
-      dataChecked.data,
-    );
+    return axiosInstance.patch(`/course/${courseId}`, dataChecked.data);
   }
   static async deleteCourse(courseId) {
-    return axiosInstance.delete(`${API_URL}/course/${courseId}`);
+    return axiosInstance.delete(`/course/${courseId}`);
+  }
+
+  static async enrollCourse(courseId) {
+    const res = await axiosInstance.post(`/course/enroll/${courseId}`);
+    return res.data;
+  }
+  static async dropCourse(courseId) {
+    const res = await axiosInstance.post(`/course/drop/${courseId}`);
+    return res.data;
   }
 }

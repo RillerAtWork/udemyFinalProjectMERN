@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { zodValidator } from "../validators/zod.schema.mjs";
 import { Models } from "../models/index.mjs";
 import { AUTH_ERROR_CODE } from "../errors/errorCodes.mjs";
@@ -29,6 +30,17 @@ export const getCoursesByUser = async (userId) => {
     return { myEnrolledCourses };
   }
 };
+
+export const getCourseAvailable = async (userId) => {
+  const foundUser = await Models.users.findById(userId);
+  if (!foundUser || Object.keys(foundUser).length === 0) {
+    throw new AuthError("user not found", 401, AUTH_ERROR_CODE.USER_NOT_FOUND);
+  }
+  return await Models.courses.find({
+    students: mongoose.trusted({ $ne: userId }),
+  });
+};
+
 export const getCourseById = async (courseId) => {
   return await Models.courses
     .findById(courseId)
@@ -97,7 +109,7 @@ export const editCourse = async (userId, courseId, data) => {
       AUTH_ERROR_CODE.INVALID_DATA,
     );
   const updatedResult = await foundCourse.updateOne(
-    { $set: dataChecked.data },
+    mongoose.trusted({ $set: dataChecked.data }),
     { runValidators: true },
   );
   return updatedResult;
@@ -132,4 +144,49 @@ export const deleteCourse = async (userId, courseId) => {
   }
   return foundCourse.deleteOne();
 };
-export const enrollCourse = async () => {};
+
+export const searchCourseByName = async (q) => {
+  return await Models.courses.find({ title: q });
+};
+
+export const enrollCourse = async (userId, courseId) => {
+  const foundUser = await Models.users.findById(userId);
+  if (!foundUser || Object.keys(foundUser).length === 0) {
+    throw new AuthError("user not found", 401, AUTH_ERROR_CODE.USER_NOT_FOUND);
+  }
+
+  const foundCourse = await Models.courses.findById(courseId);
+  if (!foundCourse || Object.keys(foundCourse).length === 0) {
+    throw new AuthError(
+      "course not found",
+      404,
+      AUTH_ERROR_CODE.COURSE_NOT_FOUND,
+    );
+  }
+  const updatedResult = await foundCourse.updateOne(
+    mongoose.trusted({ $addToSet: { students: userId } }),
+    { runValidators: true },
+  );
+  return updatedResult;
+};
+
+export const dropCourse = async (userId, courseId) => {
+  const foundUser = await Models.users.findById(userId);
+  if (!foundUser || Object.keys(foundUser).length === 0) {
+    throw new AuthError("user not found", 401, AUTH_ERROR_CODE.USER_NOT_FOUND);
+  }
+
+  const foundCourse = await Models.courses.findById(courseId);
+  if (!foundCourse || Object.keys(foundCourse).length === 0) {
+    throw new AuthError(
+      "course not found",
+      404,
+      AUTH_ERROR_CODE.COURSE_NOT_FOUND,
+    );
+  }
+  const updatedResult = await foundCourse.updateOne(
+    mongoose.trusted({ $pull: { students: userId } }),
+    { runValidators: true },
+  );
+  return updatedResult;
+};

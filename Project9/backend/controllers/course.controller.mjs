@@ -37,6 +37,26 @@ export const getCoursesByUser = async (req, res, next) => {
   }
 };
 
+export const getCourseAvailable = async (req, res, next) => {
+  if (!req.user || Object.keys(req.user).length === 0) {
+    return next(
+      new AuthError(
+        "Invalid access token",
+        401,
+        AUTH_ERROR_CODE.INVALID_ACCESS_TOKEN,
+      ),
+    );
+  }
+  try {
+    return res.json(await courseService.getCourseAvailable(req.user.sub));
+  } catch (err) {
+    if (err.isOperational) {
+      return next(new AuthError(err.message, err.statusCode, err.code));
+    }
+    return next(new AuthError(err.message, 500, err.code));
+  }
+};
+
 export const getCourseById = async (req, res, next) => {
   if (!mongoose.Types.ObjectId.isValid(req.params._id)) {
     return next(
@@ -144,4 +164,72 @@ export const deleteCourse = async (req, res, next) => {
     return next(new AuthError(err.message, 500, err.code));
   }
 };
-export const enrollCourse = async (req, res, next) => {};
+
+export const searchCourseByName = async (req, res, next) => {
+  try {
+    return res.json(await courseService.searchCourseByName(req.query.q));
+  } catch (err) {
+    if (err.isOperational) {
+      return next(new AuthError(err.message, err.statusCode, err.code));
+    }
+    return next(new AuthError(err.message, 500, err.code));
+  }
+};
+
+export const enrollCourse = async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params._id)) {
+    return next(
+      new AuthError("Invalid course id", 400, AUTH_ERROR_CODE.INVALID_PARAMS),
+    );
+  }
+  if (!req.user || Object.keys(req.user).length === 0) {
+    return next(
+      new AuthError(
+        "Invalid access token",
+        401,
+        AUTH_ERROR_CODE.INVALID_ACCESS_TOKEN,
+      ),
+    );
+  }
+  try {
+    const deleteResult = await courseService.enrollCourse(
+      req.user.sub,
+      req.params._id,
+    );
+    res.json(deleteResult);
+  } catch (err) {
+    if (err.isOperational) {
+      return next(new AuthError(err.message, err.statusCode, err.code));
+    }
+    return next(new AuthError(err.message, 500, err.code));
+  }
+};
+
+export const dropCourse = async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params._id)) {
+    return next(
+      new AuthError("Invalid course id", 400, AUTH_ERROR_CODE.INVALID_PARAMS),
+    );
+  }
+  if (!req.user || Object.keys(req.user).length === 0) {
+    return next(
+      new AuthError(
+        "Invalid access token",
+        401,
+        AUTH_ERROR_CODE.INVALID_ACCESS_TOKEN,
+      ),
+    );
+  }
+  try {
+    const dropResult = await courseService.dropCourse(
+      req.user.sub,
+      req.params._id,
+    );
+    res.json(dropResult);
+  } catch (err) {
+    if (err.isOperational) {
+      return next(new AuthError(err.message, err.statusCode, err.code));
+    }
+    return next(new AuthError(err.message, 500, err.code));
+  }
+};

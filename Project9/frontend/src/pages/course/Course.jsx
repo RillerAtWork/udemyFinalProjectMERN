@@ -1,13 +1,14 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 import { CourseService } from "../../apis/course.api.js";
-import { useForceLogout } from "../../hooks/useForceLogout.js";
 import { useAuth } from "../../contexts/authContext.js";
+import { useForceLogout } from "../../hooks/useForceLogout.js";
 
 function CourseComponent() {
   const { isAuthenticated, currentUser } = useAuth();
-  const clickRef = useRef(false);
   const forceLogout = useForceLogout();
+  const clickRef = useRef(false);
+  const clickDropRef = useRef(false);
   const navigate = useNavigate();
   const handleTakeToLogin = () => {
     navigate("/login", { replace: true });
@@ -15,11 +16,46 @@ function CourseComponent() {
   const handleEditCourse = async (course) => {
     navigate(`/course/edit/${course._id}`, { state: { course } });
   };
-  const handleDeleteCourse = async (courseId, type = "enrolled") => {
+
+  const handleDrop = async (courseId) => {
+    if (clickDropRef.current) return;
+    const msg = "確定要退選這門課程嗎？";
+    const confirmDelete = window.confirm(msg);
+    if (!confirmDelete) {
+      clickRef.current = false;
+      return;
+    }
+
+    try {
+      clickDropRef.current = true;
+      await CourseService.dropCourse(courseId);
+      window.alert("課程退選成功。");
+      setCourseData((prev) => ({
+        ...prev,
+        myCourses: prev.myCourses.map((course) => {
+          if (course._id === courseId) {
+            return {
+              ...course,
+              students: course.students.filter((id) => id !== currentUser.sub),
+            };
+          }
+          return course;
+        }),
+        myEnrolledCourses: prev.myEnrolledCourses.filter(
+          (course) => course._id !== courseId,
+        ),
+      }));
+    } catch (err) {
+      console.log(err);
+      if (err.forceLogout) await forceLogout();
+    } finally {
+      clickDropRef.current = false;
+    }
+  };
+  const handleDeleteCourse = async (courseId) => {
     if (clickRef.current) return;
 
-    const msg =
-      type === "own" ? "確定要刪除這門課程嗎？" : "確定要退選這門課程嗎？";
+    const msg = "確定要刪除這門課程嗎？";
     const confirmDelete = window.confirm(msg);
     if (!confirmDelete) {
       clickRef.current = false;
@@ -37,11 +73,9 @@ function CourseComponent() {
         ),
       }));
     } catch (err) {
-      if (err.forceLogout) {
-        await forceLogout();
-      } else {
-        window.alert("刪除失敗，請稍後再試");
-      }
+      console.log(err);
+      if (err.forceLogout) await forceLogout();
+      window.alert("刪除失敗，請稍後再試");
     } finally {
       clickRef.current = false;
     }
@@ -59,9 +93,8 @@ function CourseComponent() {
         const res = await CourseService.getCoursesByUser();
         if (!cancelled) setCourseData(res);
       } catch (err) {
-        if (err.forceLogout) {
-          await forceLogout();
-        }
+        console.log(err);
+        if (err.forceLogout) await forceLogout();
       }
     };
 
@@ -98,14 +131,12 @@ function CourseComponent() {
           </div>
         )}
         {currentUser.role == "instructor" &&
-          courseData.myCourses &&
-          courseData?.myCourses?.length !== 0 && (
+          courseData.myCourses.length > 0 && (
             <div>
               <h3>我開設的課程：</h3>
             </div>
           )}
         {currentUser.role == "instructor" &&
-          courseData.myCourses &&
           courseData.myCourses.length > 0 && (
             <div style={{ display: "flex", flexWrap: "wrap" }}>
               {courseData.myCourses.map((course) => {
@@ -162,51 +193,46 @@ function CourseComponent() {
               })}
             </div>
           )}
-        {courseData.myEnrolledCourses &&
-          courseData.myEnrolledCourses.length > 0 && (
-            <div>
-              <h1>我參與的課程：</h1>
-            </div>
-          )}
-        {courseData.myEnrolledCourses &&
-          courseData.myEnrolledCourses.length > 0 && (
-            <div style={{ display: "flex", flexWrap: "wrap" }}>
-              {courseData.myEnrolledCourses.map((course) => {
-                return (
-                  <div
-                    key={course._id}
-                    className="card"
-                    style={{ width: "18rem", margin: "1rem" }}
-                  >
-                    <div className="card-body">
-                      <h5 className="card-title">課程名稱:{course.title}</h5>
-                      <p
-                        style={{ margin: "0.5rem 0rem" }}
-                        className="card-text"
-                      >
-                        {course.description}
-                      </p>
-                      <p style={{ margin: "0.5rem 0rem" }}>
-                        學生人數: {course.students.length}
-                      </p>
-                      <p style={{ margin: "0.5rem 0rem" }}>
-                        課程價格: {course.price}
-                      </p>
-                      <button
-                        type="button"
-                        className="btn btn-danger"
-                        onClick={() => {
-                          handleDeleteCourse(course._id, "enrolled");
-                        }}
-                      >
-                        退選課程
-                      </button>
-                    </div>
+        {courseData.myEnrolledCourses.length > 0 && (
+          <div>
+            <h3>我參與的課程：</h3>
+          </div>
+        )}
+        {courseData.myEnrolledCourses.length > 0 && (
+          <div style={{ display: "flex", flexWrap: "wrap" }}>
+            {courseData.myEnrolledCourses.map((course) => {
+              return (
+                <div
+                  key={course._id}
+                  className="card"
+                  style={{ width: "18rem", margin: "1rem" }}
+                >
+                  <div className="card-body">
+                    <h5 className="card-title">課程名稱:{course.title}</h5>
+                    <p style={{ margin: "0.5rem 0rem" }} className="card-text">
+                      {course.description}
+                    </p>
+                    <p style={{ margin: "0.5rem 0rem" }}>
+                      學生人數: {course.students.length}
+                    </p>
+                    <p style={{ margin: "0.5rem 0rem" }}>
+                      課程價格: {course.price}
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn-warning"
+                      onClick={() => {
+                        handleDrop(course._id);
+                      }}
+                    >
+                      退選課程
+                    </button>
                   </div>
-                );
-              })}
-            </div>
-          )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </>
   );

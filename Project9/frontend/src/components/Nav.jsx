@@ -1,22 +1,19 @@
 import { useState, useRef } from "react";
-import { Link, useNavigate } from "react-router";
-import { AuthService } from "../apis/auth.api.js";
+import { Link } from "react-router";
 import { useAuth } from "../contexts/authContext.js";
+import { useForceLogout } from "../hooks/useForceLogout.js";
 import { getAccessTokenPayload } from "../stores/authStore.js";
 function NavComponent() {
-  const navigate = useNavigate();
+  const forceLogout = useForceLogout();
   const clickRef = useRef(false);
   const [message, setMessage] = useState("");
   const payload = getAccessTokenPayload();
-  const { isAuthenticated, setIsAuthenticated, setCurrentUser } = useAuth();
+  const { isAuthenticated } = useAuth();
   const handleLogout = async () => {
     if (clickRef.current) return;
     try {
       clickRef.current = true;
-      await AuthService.logout();
-      setIsAuthenticated(false);
-      setCurrentUser(null);
-      navigate("login", { replace: true });
+      await forceLogout();
     } catch (err) {
       console.log(err);
       const msg = err.response?.data?.message ?? "登出失敗，請稍後再試";
@@ -104,7 +101,7 @@ function NavComponent() {
                     </li>
                   )}
 
-                  {isAuthenticated && payload?.role === "student" && (
+                  {isAuthenticated && (
                     <li className="nav-item">
                       <Link className="nav-link" to="/enroll">
                         註冊課程

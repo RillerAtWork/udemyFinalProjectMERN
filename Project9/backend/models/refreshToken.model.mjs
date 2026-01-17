@@ -5,6 +5,7 @@ const RefreshTokenSchema = new Schema(
     tokenHash: { type: String, maxLength: 1024, required: true },
     userId: { type: Schema.Types.ObjectId, required: true },
     deviceId: { type: String, maxLength: 1024, required: true },
+    replacedBy: { type: String, maxLength: 1024 },
     expiresAt: { type: Date, required: true },
     revokedAt: { type: Date, default: null },
   },

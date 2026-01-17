@@ -18,6 +18,7 @@ export const refreshTokenAuthGuard = async (req, res, next) => {
   try {
     const { payload } = await verifyRefreshToken(token);
     const tokenHash = getHashed(token);
+    console.log("Processing refresh for hash:", tokenHash.substring(0, 5));
     const record = await Models.refreshTokens.findOne({
       tokenHash,
     });
@@ -31,6 +32,18 @@ export const refreshTokenAuthGuard = async (req, res, next) => {
       );
 
     if (record.revokedAt !== null) {
+      const timeSinceRevoke = Date.now() - new Date(record.revokedAt).getTime();
+      const GRACE_PERIOD = 10000;
+      if (timeSinceRevoke <= GRACE_PERIOD) {
+        return next(
+          new AuthError(
+            "Token was just rotated or rotating",
+            403,
+            AUTH_ERROR_CODE.TOKEN_ROTATED_RECENTLY,
+          ),
+        );
+      }
+
       await Models.refreshTokens.updateMany(
         {
           userId: record.userId,

@@ -36,6 +36,6 @@ router.use((err, req, res, next) => {
   if (err.isOperational)
     return res
       .status(err.statusCode)
-      .json({ message: err.message, error: err });
-  return res.status(500).json({ error: err });
+      .json({ message: err.message, code: err.code });
+  return res.status(500).json({ message: err.message });
 });

@@ -12,9 +12,17 @@ router.get("/", courseController.getAllCourses);
 
 router.get("/me", jwtAuth, courseController.getCoursesByUser);
 
+router.get("/available", jwtAuth, courseController.getCourseAvailable);
+
+router.get("/search", courseController.searchCourseByName);
+
 router.get("/:_id", courseController.getCourseById);
 
 router.post("/", jwtAuth, courseController.createCourse);
+
+router.post("/enroll/:_id", jwtAuth, courseController.enrollCourse);
+
+router.post("/drop/:_id", jwtAuth, courseController.dropCourse);
 
 router.patch("/:_id", jwtAuth, courseController.editCourse);
 
@@ -31,6 +39,6 @@ router.use((err, req, res, next) => {
   if (err.isOperational)
     return res
       .status(err.statusCode)
-      .json({ message: err.message, error: err });
-  return res.status(500).json({ error: err });
+      .json({ message: err.message, code: err.code });
+  return res.status(500).json({ message: err.message });
 });

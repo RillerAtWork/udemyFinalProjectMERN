@@ -15,6 +15,7 @@ function AppBoot() {
     loading.current = true;
 
     const initAuth = async () => {
+      await new Promise((r) => setTimeout(r, 100));
       try {
         await AuthService.refresh();
         setIsAuthenticated(true);

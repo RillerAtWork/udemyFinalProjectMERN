@@ -1,11 +1,13 @@
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../../contexts/authContext.js";
+import { useForceLogout } from "../../hooks/useForceLogout.js";
 import { getAccessTokenPayload } from "../../stores/authStore.js";
 import { CourseService } from "../../apis/course.api.js";
 
 function CreateCourseComponent() {
   const navigate = useNavigate();
+  const forceLogout = useForceLogout();
   const submitRef = useRef(false);
   const { isAuthenticated } = useAuth();
   const currentUser = getAccessTokenPayload();
@@ -27,9 +29,9 @@ function CreateCourseComponent() {
       submitRef.current = false;
       navigate("/course", { replace: true });
     } catch (err) {
-      console.log(err.response);
-      submitRef.current = false;
-      setMessage(err.response.data);
+      console.log(err);
+      if (err.forceLogout) await forceLogout();
+      setMessage(err.response.data.message);
     }
   };
 

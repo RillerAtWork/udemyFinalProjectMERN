@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation, useParams } from "react-router";
 import { useAuth } from "../../contexts/authContext.js";
+import { useForceLogout } from "../../hooks/useForceLogout.js";
 import { getAccessTokenPayload } from "../../stores/authStore.js";
 import { CourseService } from "../../apis/course.api.js";
-import { useForceLogout } from "../../hooks/useForceLogout.js";
 
 function EditCoursePage() {
   const navigate = useNavigate();
@@ -28,10 +28,10 @@ function EditCoursePage() {
         const res = await CourseService.getCourseById(courseId);
         if (!cancelled) setCourse(res);
       } catch (err) {
-        if (err.forceLogout) {
-          await forceLogout();
+        if (!cancelled) {
+          console.log(err);
+          if (err.forceLogout) await forceLogout();
         }
-        if (!cancelled) console.log(err);
       }
     })();
     return () => (cancelled = true);
@@ -51,6 +51,7 @@ function EditCoursePage() {
       navigate("/course", { replace: true });
     } catch (err) {
       console.log(err);
+      if (err.forceLogout) await forceLogout();
       setMessage(err.response?.data?.message ?? "發生未知錯誤");
     } finally {
       submitRef.current = false;

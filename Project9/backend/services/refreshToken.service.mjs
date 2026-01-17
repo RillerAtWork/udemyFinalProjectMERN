@@ -16,6 +16,12 @@ export const issueTokens = async (TokensContent) => {
   const saveNewRefresToken = new Models.refreshTokens(
     TokensContent.saveRefreshTokenData,
   );
-  await saveNewRefresToken.save();
+  try {
+    await saveNewRefresToken.save();
+  } catch (err) {
+    if (err.code === 11000) console.log("confliction bypass");
+    else throw err;
+  }
+
   return { newAccessToken, newRefresToken };
 };
