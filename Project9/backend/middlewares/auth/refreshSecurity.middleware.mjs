@@ -18,7 +18,17 @@ export const refreshTokenAuthGuard = async (req, res, next) => {
   try {
     const { payload } = await verifyRefreshToken(token);
     const tokenHash = getHashed(token);
-    console.log("Processing refresh for hash:", tokenHash.substring(0, 5));
+    console.log(`processing refresh for hash: ${tokenHash.substring(0, 5)}`);
+
+    const foundUser = await Models.users.findById(payload.sub);
+    if (!foundUser || Object.keys(foundUser).length === 0)
+      return next(
+        new AuthError(
+          "user already not existed",
+          401,
+          AUTH_ERROR_CODE.INVALID_REFRESH_TOKEN,
+        ),
+      );
     const record = await Models.refreshTokens.findOne({
       tokenHash,
     });
@@ -31,17 +41,32 @@ export const refreshTokenAuthGuard = async (req, res, next) => {
         ),
       );
 
+    req.oldTokenHash = tokenHash;
+    req.TokensContent = {
+      accessTokenPayload: {
+        sub: payload.sub,
+        name: foundUser.userName,
+        email: foundUser.userEmail,
+        role: foundUser.userRole,
+        deviceId: record.deviceId,
+      },
+      refreshTokenPayload: {
+        sub: payload.sub,
+        deviceId: record.deviceId,
+      },
+      saveRefreshTokenData: {
+        userId: payload.sub,
+        deviceId: record.deviceId,
+      },
+    };
     if (record.revokedAt !== null) {
       const timeSinceRevoke = Date.now() - new Date(record.revokedAt).getTime();
-      const GRACE_PERIOD = 10000;
+      const GRACE_PERIOD = 20000;
       if (timeSinceRevoke <= GRACE_PERIOD) {
-        return next(
-          new AuthError(
-            "Token was just rotated or rotating",
-            403,
-            AUTH_ERROR_CODE.TOKEN_ROTATED_RECENTLY,
-          ),
+        console.log(
+          `[Grace Period] token ${tokenHash.substring(0, 5)} retry accepted.`,
         );
+        return next();
       }
 
       await Models.refreshTokens.updateMany(
@@ -73,45 +98,16 @@ export const refreshTokenAuthGuard = async (req, res, next) => {
         ),
       );
     }
-    const foundUser = await Models.users.findById(payload.sub);
-    if (!foundUser || Object.keys(foundUser).length === 0)
-      return next(
-        new AuthError(
-          "user already not existed",
-          401,
-          AUTH_ERROR_CODE.INVALID_REFRESH_TOKEN,
-        ),
-      );
+
     const revokeResult = await Models.refreshTokens.updateOne(
       { tokenHash, revokedAt: null },
       { revokedAt: new Date() },
     );
     if (revokeResult.matchedCount === 0) {
-      return next(
-        new AuthError(
-          "refresh token already used once",
-          401,
-          AUTH_ERROR_CODE.INVALID_REFRESH_TOKEN,
-        ),
+      rconsole.log(
+        `[Concurrency] token ${tokenHash.substring(0, 5)} was revoked by another request just now, accepted pass through`,
       );
     }
-    req.TokensContent = {
-      accessTokenPayload: {
-        sub: payload.sub,
-        name: foundUser.userName,
-        email: foundUser.userEmail,
-        role: foundUser.userRole,
-        deviceId: record.deviceId,
-      },
-      refreshTokenPayload: {
-        sub: payload.sub,
-        deviceId: record.deviceId,
-      },
-      saveRefreshTokenData: {
-        userId: payload.sub,
-        deviceId: record.deviceId,
-      },
-    };
     return next();
   } catch (err) {
     if (err.isOperational) {

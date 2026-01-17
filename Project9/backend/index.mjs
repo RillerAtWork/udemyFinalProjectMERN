@@ -7,10 +7,12 @@ import { AUTH_ERROR_CODE } from "./errors/errorCodes.mjs";
 import { AuthError } from "./errors/appErrorHandler.mjs";
 import { Models } from "./models/index.mjs";
 import { Routers } from "./routes/index.mjs";
+import * as rateLimiter from "./middlewares/rateLimit.middleware.mjs";
 
 const app = express();
 
 //middlewares
+app.use(rateLimiter.globalLimiter);
 app.use(express.json());
 app.use(
   express.urlencoded({
@@ -68,7 +70,7 @@ connectDB();
 app.use("/api/user", Routers.auth);
 app.use("/api/course", Routers.course);
 
-app.use((req, res, next) => {
+app.use(rateLimiter.fuzzLimiter, (req, res, next) => {
   next(new AuthError("Path not found", 404, AUTH_ERROR_CODE.INVALID_PATH));
 });
 

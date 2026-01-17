@@ -21,7 +21,7 @@ RefreshTokenSchema.index(
     },
   },
 );
-
+RefreshTokenSchema.index({ userId: 1, deviceId: 1 });
 RefreshTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export const RefreshTokenModel = model(

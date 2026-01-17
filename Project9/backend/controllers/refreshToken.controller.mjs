@@ -5,7 +5,10 @@ import * as refreshTokenService from "../services/refreshToken.service.mjs";
 export const issueTokens = async (req, res, next) => {
   try {
     const { newAccessToken, newRefresToken } =
-      await refreshTokenService.issueTokens(req.TokensContent);
+      await refreshTokenService.issueTokens(
+        req.TokensContent,
+        req.oldTokenHash,
+      );
     res.cookie("refresh_token", newRefresToken, {
       httpOnly: true,
       secure: false,

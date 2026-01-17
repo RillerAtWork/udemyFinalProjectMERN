@@ -1,6 +1,7 @@
 import express from "express";
 import { jwtAuth } from "../middlewares/auth/accessJwtAuth.middleware.mjs";
 import * as courseController from "../controllers/course.controller.mjs";
+import * as rateLimiter from "../middlewares/rateLimit.middleware.mjs";
 export const router = express.Router();
 
 router.use((req, res, next) => {
@@ -8,27 +9,66 @@ router.use((req, res, next) => {
   next();
 });
 
-router.get("/", courseController.getAllCourses);
+router.get("/", rateLimiter.crudLimiter, courseController.getAllCourses);
 
-router.get("/me", jwtAuth, courseController.getCoursesByUser);
+router.get(
+  "/me",
+  rateLimiter.crudLimiter,
+  jwtAuth,
+  courseController.getCoursesByUser,
+);
 
-router.get("/available", jwtAuth, courseController.getCourseAvailable);
+router.get(
+  "/available",
+  rateLimiter.crudLimiter,
+  jwtAuth,
+  courseController.getCourseAvailable,
+);
 
-router.get("/search", courseController.searchCourseByName);
+router.get(
+  "/search",
+  rateLimiter.crudLimiter,
+  courseController.searchCourseByName,
+);
 
-router.get("/:_id", courseController.getCourseById);
+router.get("/:_id", rateLimiter.crudLimiter, courseController.getCourseById);
 
-router.post("/", jwtAuth, courseController.createCourse);
+router.post(
+  "/",
+  rateLimiter.crudLimiter,
+  jwtAuth,
+  courseController.createCourse,
+);
 
-router.post("/enroll/:_id", jwtAuth, courseController.enrollCourse);
+router.post(
+  "/enroll/:_id",
+  rateLimiter.crudLimiter,
+  jwtAuth,
+  courseController.enrollCourse,
+);
 
-router.post("/drop/:_id", jwtAuth, courseController.dropCourse);
+router.post(
+  "/drop/:_id",
+  rateLimiter.crudLimiter,
+  jwtAuth,
+  courseController.dropCourse,
+);
 
-router.patch("/:_id", jwtAuth, courseController.editCourse);
+router.patch(
+  "/:_id",
+  rateLimiter.crudLimiter,
+  jwtAuth,
+  courseController.editCourse,
+);
 
-router.delete("/:_id", jwtAuth, courseController.deleteCourse);
+router.delete(
+  "/:_id",
+  rateLimiter.crudLimiter,
+  jwtAuth,
+  courseController.deleteCourse,
+);
 
-router.use((req, res, next) => {
+router.use(rateLimiter.fuzzLimiter, (req, res, next) => {
   next(
     new AuthError("Course API not found", 404, AUTH_ERROR_CODE.INVALID_PATH),
   );

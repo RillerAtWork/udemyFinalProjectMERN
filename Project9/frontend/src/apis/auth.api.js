@@ -22,25 +22,35 @@ export class AuthService {
   static async refresh() {
     if (internalRefreshPromise) return internalRefreshPromise;
 
-    internalRefreshPromise = axios
-      .post(
-        `${API_URL}/user/refresh`,
-        {},
-        {
-          withCredentials: true,
-          headers: {
-            "Content-Type": "application/json",
+    internalRefreshPromise = (async () => {
+      try {
+        const res = await axios.post(
+          `${API_URL}/user/refresh`,
+          {},
+          {
+            withCredentials: true,
+            headers: {
+              "Content-Type": "application/json",
+            },
           },
-        },
-      )
-      .then((res) => {
-        const token = res.data.accessToken;
-        setAccessToken(token);
-        return token;
-      })
-      .finally(() => {
+        );
+        setAccessToken(res.data.accessToken);
+        return res.data.accessToken;
+      } catch (err) {
+        if (
+          err.response?.status === 429 ||
+          err.response?.data?.code === "TOO_MANY_REQUESTS"
+        ) {
+          console.warn("觸發限流，等待1秒後重試...");
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+          return this.refresh();
+        }
+        throw err;
+      } finally {
         internalRefreshPromise = null;
-      });
+      }
+    })();
+
     return internalRefreshPromise;
   }
   static async logout() {

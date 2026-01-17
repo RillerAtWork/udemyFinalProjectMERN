@@ -4,6 +4,7 @@ import * as localAuthController from "../controllers/localAuth.controller.mjs";
 import * as refreshTokenController from "../controllers/refreshToken.controller.mjs";
 import { AUTH_ERROR_CODE } from "../errors/errorCodes.mjs";
 import { AuthError } from "../errors/appErrorHandler.mjs";
+import * as rateLimiter from "../middlewares/rateLimit.middleware.mjs";
 export const router = express.Router();
 
 router.use((req, res, next) => {
@@ -11,23 +12,24 @@ router.use((req, res, next) => {
   next();
 });
 
-router.get("/testAPI", (req, res, next) => {
-  return res.send("testAPI here");
-});
+router.post(
+  "/register",
+  rateLimiter.cpuHeavyLimiter,
+  localAuthController.localRegister,
+);
 
-router.post("/register", localAuthController.localRegister);
-
-router.post("/login", localAuthController.localLogin);
+router.post("/login", rateLimiter.loginLimiter, localAuthController.localLogin);
 
 router.post(
   "/refresh",
+  rateLimiter.refreshRateLimiter,
   refreshTokenAuthGuard,
   refreshTokenController.issueTokens,
 );
 
-router.post("/logout", localAuthController.allLogout);
+router.post("/logout", rateLimiter.crudLimiter, localAuthController.allLogout);
 
-router.use((req, res, next) => {
+router.use(rateLimiter.fuzzLimiter, (req, res, next) => {
   next(new AuthError("Auth API not found", 404, AUTH_ERROR_CODE.INVALID_PATH));
 });
 
