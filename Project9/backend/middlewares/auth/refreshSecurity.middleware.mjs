@@ -53,7 +53,11 @@ export const refreshTokenAuthGuard = async (req, res, next) => {
         { revokedAt: new Date() },
       );
       return next(
-        new AuthError("refresh token expired", 401, "REFRESH_TOKEN_EXPIRED"),
+        new AuthError(
+          "refresh token expired",
+          401,
+          AUTH_ERROR_CODE.REFRESH_TOKEN_EXPIRED,
+        ),
       );
     }
     const foundUser = await Models.users.findById(payload.sub);

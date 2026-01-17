@@ -1,3 +1,5 @@
+import { AUTH_ERROR_CODE } from "../errors/errorCodes.mjs";
+import { AuthError } from "../errors/appErrorHandler.mjs";
 import * as refreshTokenService from "../services/refreshToken.service.mjs";
 export const issueTokens = async (req, res, next) => {
   try {
@@ -16,7 +18,11 @@ export const issueTokens = async (req, res, next) => {
       return next(new AuthError(err.message, err.statusCode, err.code));
     }
     return next(
-      new AuthError(`refresh token failed: ${err.message}`, 401, err.code),
+      new AuthError(
+        `refresh token failed: ${err.message}`,
+        500,
+        AUTH_ERROR_CODE.INTERNAL_SERVER_ERROR,
+      ),
     );
   }
 };

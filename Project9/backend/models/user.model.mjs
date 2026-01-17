@@ -3,7 +3,7 @@ import validator from "validator";
 import {
   argon2idHashPlimit,
   argon2idVerifyPlimit,
-} from "../utils/lmitProcessArgon2Hash.util.mjs";
+} from "../utils/limitProcessArgon2Hash.util.mjs";
 
 const UserSchema = new Schema(
   {

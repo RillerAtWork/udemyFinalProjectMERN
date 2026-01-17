@@ -28,7 +28,6 @@ export const jwtAuth = async (req, res, next) => {
     req.user = payload;
     next();
   } catch (err) {
-    console.log(err.code);
     if (err.code === "ERR_JWT_EXPIRED")
       return next(
         new AuthError(

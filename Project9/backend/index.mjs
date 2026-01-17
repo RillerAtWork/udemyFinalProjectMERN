@@ -5,6 +5,8 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { AUTH_ERROR_CODE } from "./errors/errorCodes.mjs";
 import { AuthError } from "./errors/appErrorHandler.mjs";
+import { Models } from "./models/index.mjs";
+import { Routers } from "./routes/index.mjs";
 
 const app = express();
 
@@ -28,34 +30,43 @@ app.use(
 );
 
 //DB
-mongoose.set("sanitizeFilter", true);
-import { Models } from "./models/index.mjs";
-mongoose
-  .connect(process.env.MONGODB_URL, { autoIndex: false })
-  .then(async () => {
-    console.log("connected mongodb.");
+const connectDB = async () => {
+  try {
+    mongoose.set("sanitizeFilter", true);
+
+    mongoose.connection.on("connected", () =>
+      console.log("Mongoose connected to DB."),
+    );
+    mongoose.connection.on("error", (err) =>
+      console.error(`Mongoose connection error: ${err}`),
+    );
+    mongoose.connection.on("disconnected", () =>
+      console.log("Mongoose disconnected."),
+    );
+
+    await mongoose.connect(process.env.MONGODB_URL, {
+      autoIndex: false,
+      serverSelectionTimeoutMS: 5000,
+    });
+
     for (const M in Models) {
       const needSyncIndex = await Models[M].diffIndexes();
       if (
         Object.keys(needSyncIndex.toDrop).length !== 0 ||
         Object.keys(needSyncIndex.toCreate).length !== 0
       ) {
-        console.log(await Models[M].syncIndexes());
+        await Models[M].syncIndexes();
       }
     }
-  })
-  .catch((err) => {
-    console.log(err);
-  });
+  } catch (err) {
+    console.error("Initial MongoDB connection failed:", err);
+  }
+};
+connectDB();
 
 //routes
-import { Routers } from "./routes/index.mjs";
 app.use("/api/user", Routers.auth);
 app.use("/api/course", Routers.course);
-
-app.get("/", (req, res, next) => {
-  return res.send("123");
-});
 
 app.use((req, res, next) => {
   next(new AuthError("Path not found", 404, AUTH_ERROR_CODE.INVALID_PATH));
@@ -66,9 +77,35 @@ app.use((err, req, res, next) => {
   if (err.isOperational)
     return res
       .status(err.statusCode)
-      .json({ message: err.message, error: err });
-  return res.status(500).json({ error: err });
+      .json({ message: err.message, code: err.code });
+  return res.status(500).json({ message: err.message });
 });
 
-const server = app.listen(8080, () => console.log("listening on port 8080..."));
-server.on("error", () => process.exit(1));
+//server
+const PORT = process.env.PORT || 8080;
+const server = app.listen(PORT, () =>
+  console.log(`Listening on port ${PORT}...`),
+);
+
+const gracefulShutdown = async (signal) => {
+  console.log(`\nReceived ${signal}. Starting graceful shutdown...`);
+
+  server.close(() => {
+    console.log("HTTP server closed.");
+
+    mongoose.connection.close(false).then(() => {
+      console.log("MongoDB connection closed.");
+      process.exit(0);
+    });
+  });
+
+  setTimeout(() => {
+    console.error(
+      "Could not close connections in time, forcefully shutting down",
+    );
+    process.exit(1);
+  }, 10000);
+};
+
+process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+process.on("SIGINT", () => gracefulShutdown("SIGINT"));
